@@ -30,7 +30,7 @@ NEXUS is an independently maintained Android PlayStation 2 emulation platform bu
 - **Gameplay:** reliable launch/pause/resume/exit, responsive touch and physical controls, safe save/load flows, and per-game configuration.
 - **Graphics:** understandable renderer and quality controls, safe defaults, clear compatibility notes, and useful diagnostics.
 - **Reliability:** reproducible Android builds, Kotlin tests, native validation, crash diagnostics, and data-preserving migrations.
-- **Trust:** offline-first behavior, transparent permissions/network usage, open licensing, and no deceptive “Pro” paywalls.
+- **Trust:** offline-first behavior, transparent permissions/network usage, open licensing, and no new paywalls for essential emulation. Audit inherited Pro purchase gates before release; do not assume upstream Play Store products work with the NEXUS application ID.
 
 ## Architecture direction
 
@@ -49,6 +49,7 @@ NEXUS is an independently maintained Android PlayStation 2 emulation platform bu
 - [x] Add Android CI for patch verification, Kotlin unit tests, debug APK build, and 4 KiB/16 KiB library checks.
 - [x] Validate a successful CI build on the Android validation branch.
 - [ ] Complete native/JNI, persistence, privacy, and third-party license audits.
+- [ ] Audit inherited Play Billing and Pro feature gates; remove upstream-only purchase dependencies or redesign them as clearly optional community support.
 
 ### Phase 1 — Product identity and design system
 - [x] Set the visible app name to NEXUS.
