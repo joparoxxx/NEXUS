@@ -733,7 +733,7 @@
     <string name="settings_about_app_desc">NEXUS is an independent Android PlayStation 2 emulator built around a PCSX2-derived core, with a modern game library, configurable controls, and a handheld-focused experience.</string>
     <string name="settings_about_studio">Developer</string>
     <string name="settings_about_studio_desc">Independent community fork based on the EmuCoreX project. Original upstream work is credited below.</string>
-    <string name="settings_about_website">Official Website</string>
+    <string name="settings_about_website">Project Repository</string>
     <string name="settings_about_website_desc">Open the NEXUS source repository for releases, documentation, and project updates.</string>
     <string name="settings_about_website_link">Open NEXUS Project</string>
     <string name="settings_about_website_url">https://github.com/joparoxxx/NEXUS</string>
@@ -750,9 +750,9 @@
     <string name="settings_about_core_source_link">Open PCSX2 on GitHub</string>
     <string name="settings_about_core_source_url">https://github.com/PCSX2/pcsx2</string>
     <string name="settings_about_support_project">Support The Project</string>
-    <string name="settings_about_support_project_desc">Support ongoing development and future updates for NEXUS.</string>
-    <string name="settings_about_support_project_link">Support the project</string>
-    <string name="settings_about_support_project_url">https://www.patreon.com/c/emucore/membership</string>
+    <string name="settings_about_support_project_desc">Contribute feedback, report issues, and help improve the open-source NEXUS project.</string>
+    <string name="settings_about_support_project_link">Contribute on GitHub</string>
+    <string name="settings_about_support_project_url">https://github.com/joparoxxx/NEXUS</string>
     <string name="settings_about_more_apps">More Apps By The Author</string>
     <string name="settings_about_more_apps_desc">Open the author page on Google Play to see other apps from Sashkin Apps.</string>
     <string name="settings_about_more_apps_link">Open Developer Page</string>
