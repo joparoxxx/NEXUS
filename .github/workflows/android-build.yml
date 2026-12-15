@@ -48,6 +48,34 @@ jobs:
             "ndk;29.0.14206865"
           yes | sdkmanager --licenses
 
+      - name: Create non-production Firebase config for compilation
+        run: |
+          cat > app/google-services.json <<'JSON'
+          {
+            "project_info": {
+              "project_number": "1234567890",
+              "project_id": "nexus-ci-placeholder",
+              "storage_bucket": "nexus-ci-placeholder.invalid"
+            },
+            "client": [
+              {
+                "client_info": {
+                  "mobilesdk_app_id": "1:1234567890:android:abcdef1234567890",
+                  "android_client_info": {
+                    "package_name": "com.sbro.emucorex"
+                  }
+                },
+                "api_key": [
+                  {
+                    "current_key": "AIzaSyNEXUS_CI_PLACEHOLDER_NOT_A_REAL_KEY"
+                  }
+                ]
+              }
+            ],
+            "configuration_version": "1"
+          }
+          JSON
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
