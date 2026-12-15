@@ -22,6 +22,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "EmuCoreX"
+rootProject.name = "NEXUS"
 include(":app")
 include(":native-ui:android")
