@@ -47,10 +47,7 @@ jobs:
         run: |
           # Android 37 extension level 2 is published on the beta channel as android-37.2.
           sdkmanager --install "platforms;android-37.2" --channel=1
-          sdkmanager --install \\
-            "build-tools;36.0.0" \\
-            "cmake;3.22.1" \\
-            "ndk;29.0.14206865"
+          sdkmanager --install "build-tools;36.0.0" "cmake;3.22.1" "ndk;29.0.14206865"
           yes | sdkmanager --licenses
 
       - name: Install Rust Android target
