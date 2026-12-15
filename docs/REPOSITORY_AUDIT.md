@@ -1,62 +1,74 @@
-# NEXUS Repository Audit
+# NEXUS Technical Audit
 
-**Audit status:** Initial inventory; not a complete line-by-line audit  
+**Audit date:** 2026-12-15
 **Repository:** `joparoxxx/NEXUS`  
-**Default branch:** `main`  
-**Baseline commit:** `d46e02cdde2868b3ffc2b121b6067268cc6c4514`  
-**Upstream tag:** `v0.6.5`
+**Branch / commit:** `chore/copilot-nexus-skill-system` / `957361b`
+**Overall status:** IN PROGRESS — static first-party audit; native/device validation remains outstanding
 
-## Verified repository facts
+## Scope and limits
 
-- The fork's `main` points to the exact v0.6.5 baseline commit.
-- The repository is public and the connected GitHub account has push/admin permissions.
-- The root includes `app/`, `native-ui/`, Gradle wrapper/configuration, `LICENSE`, `LICENSE.SGSR`, and a README.
-- Android app uses Kotlin and Jetpack Compose.
-- Native integration is C++ through JNI.
-- The app module configures Android NDK `29.0.14206865` and CMake `3.22.1`.
-- The app currently uses namespace and application ID `com.sbro.emucorex`.
-- The app Gradle configuration reports versionName `0.6.5` and versionCode `269`.
-- ABI filter is currently `arm64-v8a`.
-- Native packaging builds separate 4 KiB and 16 KiB page-size variants.
-- The app depends on the `:native-ui:android` module.
-- The manifest includes Android TV support, document-picker visibility declarations, Discord components and a FileProvider.
-- Dependencies include AndroidX/Compose, Room, DataStore, Firebase, Play services, WebRTC and optional Discord SDK integration.
-- The README still describes current app scope as version `0.6.1`, so documentation is stale relative to the Gradle version.
-- The app build script contains required patch archive validation and secondary 16 KiB native-core build tasks.
+This pass inspected repository instructions and skills, the product README and roadmap, Gradle and CMake configuration, the Android manifest, the Android build workflow, Kotlin/JNI entry points, Android native integration, persistence/input/audio examples, and available tests. It focused on NEXUS-owned integration code and configurations rather than attempting a line-by-line review of the vendored PCSX2 and third-party trees (9,790 tracked files under `app/src/main/cpp/pcsx2/`).
 
-## High-risk compatibility areas
+The worktree was clean at the start of the audit. No Android SDK path or `local.properties` was present in the execution environment. This is a static audit, not a complete native-core correctness, privacy, licensing, or device audit. No game boot, physical-device, sustained-performance, APK-install/upgrade, or release-signing test was performed.
 
-1. **Native core:** JNI contracts, native library names, CMake options, core initialization and shutdown.
-2. **Page-size variants:** Both 4 KiB and 16 KiB native libraries are part of packaging; do not simplify without device/API validation.
-3. **Persistence:** Room schemas, DataStore keys, memory cards, save states and user-selected SAF folder grants.
-4. **Package identity:** Changing `applicationId` creates a separate Android app identity and does not automatically migrate private app data.
-5. **External integrations:** Firebase, Play Billing/Review, Discord, multiplayer, WebRTC and RetroAchievements require individual dependency, privacy and licensing review.
-6. **Build prerequisites:** Android SDK, pinned NDK/CMake, bundled patch archive and optional Discord SDK inputs may be needed for a reproducible build.
-7. **Licensing:** Root GPL license and `LICENSE.SGSR` are not a substitute for a complete third-party license inventory.
+## Architecture and feature inventory
 
-## Findings requiring deeper inspection
+| Area | Evidence in checkout | Assessment |
+|---|---|---|
+| Android app and UI | 331 tracked app Kotlin files; Compose, lifecycle/ViewModel, navigation, library, settings, onboarding and in-game screens | Substantial implementation exists; end-to-end UX/accessibility is not comprehensively verified |
+| Emulator bridge | `core/EmulatorBridge.kt` serializes core operations and coordinates save-state work and render-surface generations; `core/NativeApp.kt` declares JNI methods and selects a page-size-specific library | Lifecycle safeguards and focused unit tests exist; native ownership/thread correctness still needs full trace and device execution |
+| Native integration | `app/src/main/cpp/ARM_ANDROID/src/` contains Android JNI, runtime, platform and PCSX2 integration; `ARM_ANDROID/CMakeLists.txt` builds `emucore` against the PCSX2-derived core | Real core integration is present; this is not a stub emulator. Full upstream and native-memory audit remains open |
+| Graphics | Android CMake enables upstream OpenGL and Vulkan; renderer, surface and startup policy code/tests are present | Both paths are compiled/configured; runtime renderer coverage across GPUs is not verified |
+| Persistence | Room, DataStore, game/save/memory-card repositories, backup/import code, SAF path handling and storage tests exist | Broad functionality is present; real upgrade, interrupted-write and device storage scenarios remain unverified |
+| Input and audio | Controller/touch/input code and tests exist; Android native audio provides AAudio and OpenSL ES implementations | Implemented paths are visible; hot-plug, focus/route changes and long-session behavior need device testing |
+| Networking and external services | Firebase, Play services/Billing, Discord, feedback upload, multiplayer/WebRTC and RetroAchievements code/dependencies are present | Optionality, data flows, offline behavior, product policy and third-party licensing need separate review |
+| Build and packaging | AGP/Kotlin Gradle build, NDK `29.0.14206865`, CMake `3.22.1`, API 29–37, ARM64-only, and 4 KiB/16 KiB native libraries | Configuration is concrete; local bootstrap and CI gaps are listed below |
+| Tests | 162 Kotlin unit-test files and 44 Android instrumentation/device-test files; debug native self-test/oracle code is configured | Good pure-logic coverage exists, but the committed CI does not run instrumentation or a game-boot test |
 
-- Exact Kotlin package and screen/navigation structure.
-- Complete native source boundaries and upstream modifications.
-- JNI method inventory and thread/lifecycle assumptions.
-- Database entities, schema versions and migration coverage.
-- Save-state and memory-card storage behavior.
-- Full list of bundled native libraries and their licenses.
-- Existing unit, instrumentation and native test coverage.
-- GitHub Actions workflows and whether they build the full Android/native targets.
-- Release signing, secrets and reproducible release process.
-- Actual runtime behavior on supported Android versions and devices.
+The install identity is `com.joparoxxx.nexus`, the Kotlin namespace remains `com.sbro.emucorex`, and the checkout reports version `1.0.0 (270)` in `app/build.gradle.kts`. Only `arm64-v8a` is configured. These are compatibility-sensitive and were not changed.
 
-## Baseline verification status
+## Runtime and subsystem trace
 
-No Android build or emulator/device runtime test has been executed by this audit. Build success, performance, stability and game compatibility are therefore **not yet verified**.
+- **Launch and lifecycle:** `EmulationViewModel.startEmulation()` dispatches launch work off the UI thread and waits for prior exits. `EmulatorBridge.startEmulation()` serializes native operations and calls `NativeApp.runVMThread()`; JNI forwards to `AndroidRuntime::StartVm()`, which owns a VM thread and invokes the PCSX2 bridge. Pause/resume changes are queued to the CPU thread. `SurfaceLifecycleCoordinator` serializes generation-tagged surface updates/destruction, with tests for stale events, replacement surfaces and in-flight destruction. Device-level lifecycle remains unverified.
+- **Startup failure path:** `AndroidRuntime::StartVm()` waits up to 45 seconds for startup notification. The original timeout return left `vm_active_` set and the worker running while Kotlin treated the false result as an inactive launch. The timeout path in this branch now releases both held locks and enters `Shutdown()` so the worker is stopped/joined through the existing lifecycle. A deterministic native regression test and build/runtime verification are still required before claiming launch reliability.
+- **Save states and storage:** `EmulatorStorage` prepares app-specific and configurable storage roots; `StorageAccess` retains SAF permissions. `SaveStateCoordinator` serializes snapshots and uses `NonCancellable` to consume native save completion tickets, while file/repository tests cover import, cold-start lookup and atomic replacement. Low-storage, provider revocation, power loss and upgrade migration still need instrumented/device testing.
+- **Controllers and audio:** `GamepadManager` observes persisted mappings and connected-device state; native input publishes values atomically for CPU-thread polling. AAudio has explicit pause-transition handling and a recovery thread; OpenSL ES is an alternate backend. Hot-plug across real devices, audio focus/route changes and long-session stability were not exercised.
+- **Storage/security boundary:** The manifest uses SAF picker visibility declarations and does not request broad external-storage permissions in the inspected manifest. `MainActivity` is exported for launch/deep links, whose parsing is centralized in `GameLaunchShortcut`; the Discord OAuth callback is also exported when its optional SDK is enabled. Merged-manifest and malicious-intent behavior still need release-variant validation.
 
-## Next audit actions
+## Findings and prioritized backlog
 
-1. Inspect Gradle version catalog, root/app/module build scripts and all workflows.
-2. Enumerate Kotlin source packages and Compose entry points.
-3. Map native CMake targets, JNI exports and core initialization.
-4. Inspect persistence models and migration tests.
-5. Inventory licenses and optional SDK binaries.
-6. Run a clean baseline build in an Android SDK/NDK-capable environment.
-7. Record exact commands, tool versions, logs and unresolved failures.
+### P1 — build and CI reliability
+
+1. **The wrapper was not executable although the README documents `./gradlew`.** The tracked mode was `100644`, so the documented command failed immediately with `Permission denied`. CI worked around this with `chmod +x gradlew`. **Resolution:** the wrapper executable bit is now enabled in this branch. **Affected files:** `gradlew`, `README.md`, `.github/workflows/android-build.yml`.
+2. **The declared Gradle daemon JDK and setup instructions disagreed.** `gradle/gradle-daemon-jvm.properties` pins Java 21, while the README and CI selected Java 17. A local `bash ./gradlew :app:testDebugUnitTest --no-daemon` reached Gradle 9.6 but failed while Foojay attempted to download the required Java 21 toolchain; the endpoint was unreachable. **Resolution:** README and CI now explicitly use JDK 21; app bytecode remains Java 17. **Affected files:** `README.md`, `.github/workflows/android-build.yml`, `gradle/gradle-daemon-jvm.properties`.
+3. **Push CI did not include the active `chore/*` branch family.** The workflow only ran on pushes to `develop`, `feature/**`, and `ci/**`; pull requests into `develop` were covered. **Resolution:** push validation now includes `chore/**`. **Affected file:** `.github/workflows/android-build.yml`.
+4. **A 45-second native VM startup timeout previously left the runtime active.** `AndroidRuntime::StartVm()` returned false on timeout without stopping or resetting its worker; `EmulatorBridge.startEmulation()` then cleared its Kotlin active flag on the same false result. A delayed native startup could persist behind a failed launch, and another start could be rejected while native state still said active. **Resolution in this branch:** the timeout path now releases the runtime/startup locks and invokes the existing `Shutdown()` path. **Status:** implemented, but not compiled or regression-tested in this environment; a deterministic native timeout test remains required. **Affected files:** `app/src/main/cpp/ARM_ANDROID/src/runtime/android_runtime.cpp`, `app/src/main/java/com/sbro/emucorex/core/EmulatorBridge.kt`, `app/src/main/cpp/ARM_ANDROID/src/jni/native_app_jni.cpp`.
+5. **CI does not execute Android instrumentation or native/game boot regression tests.** `.github/workflows/android-build.yml` runs Kotlin unit tests, assembles a debug APK, and checks for both core libraries; it does not invoke `connected*AndroidTest`, install/run the app, boot a game, or run a sustained session. Device-oriented tests exist under `app/src/androidTest/`. **Recommended:** add a documented emulator/device lane where the needed hardware/BIOS/game fixtures can be supplied legally and safely; keep physical-device-only checks explicitly separate.
+
+### P2 — security, product policy and measurement
+
+6. **Local arcade manifest resolution does not enforce containment in its manifest directory.** `NativeApp.resolveLocalArcadeAsset()` canonicalizes `File(baseDir, relative)` and returns it if it is a file (`app/src/main/java/com/sbro/emucorex/core/NativeApp.kt`, `resolveLocalArcadeAsset`). A manifest-relative `../` path can therefore resolve outside the selected directory. **Recommended:** define the trusted game-library root, require the canonical result to remain beneath it, and add traversal plus valid nested/sibling-path tests. SAF resolution has separate tree-root handling and should retain its existing behavior.
+7. **Inherited Pro purchase gates remain in the product.** Play Billing is a dependency and permission, and settings code checks `pkg.spec.requiresPro` before enabling options (`app/build.gradle.kts`, `app/src/main/AndroidManifest.xml`, `app/src/main/java/com/sbro/emucorex/ui/settings/SettingsScreen.kt`). The master plan already calls for auditing inherited purchase dependencies/gates. **Recommended:** inventory exactly what is gated and verify that core emulation remains free/offline; decide whether purchase flows are supported for the NEXUS application ID or should become optional community support before release.
+8. **Privacy and licensing review of external integrations is incomplete.** Firebase Analytics/Auth/Firestore, feedback upload, Discord, multiplayer/WebRTC, RetroAchievements, Play services and optional SDK inputs are configured. The manifest declares network and billing permissions and exposes app/deep-link entry points. **Recommended:** document each data flow, consent/retention behavior, offline fallback, merged manifest/exported-component result, dependency provenance and applicable license; do not infer safety from the README's offline-first statement.
+9. **There is no recorded repeatable gameplay performance baseline.** The repository has profiling-oriented device tests and tuning controls, but this pass found no committed benchmark protocol/results covering a named game/scene, device, renderer, sustained frame-time distribution, thermals and memory. **Recommended:** establish a reproducible baseline before performance changes and record raw conditions/results; do not make FPS or compatibility claims without them.
+
+No P0 issue was confirmed in this static pass. This does not establish that the native core is free of P0 defects; runtime crash/data-loss behavior is not verified here.
+
+## Verification record
+
+- **Branch/status/history:** `chore/copilot-nexus-skill-system`, based at `957361b`; no user changes were present before the audit.
+- **Unit-test attempt:** `bash ./gradlew :app:testDebugUnitTest --no-daemon` — **BLOCKED**, not passed. Gradle 9.6 started, then Java 21 provisioning failed because `api.foojay.io` could not be reached.
+- **Build/CI:** not run successfully. No Android SDK path or `local.properties` was available; no CI run was triggered or observed.
+- **Instrumentation/native/game/device:** not run.
+- **Performance/release/APK validation:** not run.
+
+## Next recommended work
+
+1. **P1:** Compile and add a deterministic regression test for native VM startup timeout cleanup.
+2. **P1:** Run the corrected Gradle bootstrap and Kotlin tests in a JDK 21 + Android SDK/NDK environment; run the committed CI workflow on this branch and resolve the first reproducible failure.
+3. **P1:** Add or document a safe emulator/device validation lane for surface lifecycle, pause/resume, save/load, controllers, audio and actual game boot. Use only legally obtained user-provided BIOS/game data.
+4. **P2:** Fix and test local arcade path containment.
+5. **P2:** Complete the privacy, purchase-gate, exported-component and license inventory.
+6. **P2:** Capture the first repeatable sustained gameplay performance baseline.
+
+The vendor PCSX2-derived core, physical-device behavior and public-release readiness remain **IN PROGRESS**, not VERIFIED.

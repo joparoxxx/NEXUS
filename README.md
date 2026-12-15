@@ -62,7 +62,7 @@ Performance depends heavily on the device CPU/GPU, thermals, renderer, game, and
 ### Toolchain
 
 - Android Studio / Android SDK
-- JDK 17
+- JDK 21 for the Gradle daemon (the Android app targets Java 17 bytecode)
 - Android NDK `29.0.14206865`
 - CMake `3.22.1`
 - Rust toolchain with `aarch64-linux-android` target

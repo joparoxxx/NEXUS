@@ -1279,7 +1279,7 @@ void AndroidRuntime::TFXPreparationThreadMain(VmLaunchConfig config, std::shared
 
 bool AndroidRuntime::StartVm(std::string path, bool boot_elf, int probe_steps, bool boot_irx)
 {
-	std::lock_guard disc_access_lock(s_disc_access_mutex);
+	std::unique_lock disc_access_lock(s_disc_access_mutex);
 	{
 		std::lock_guard lock(mutex_);
 		if (IsTFXPreparationActiveLocked())
@@ -1347,6 +1347,9 @@ bool AndroidRuntime::StartVm(std::string path, bool boot_elf, int probe_steps, b
 		if (!startup_reported)
 		{
 			__android_log_write(ANDROID_LOG_ERROR, LOG_TAG, "VM start timed out waiting for upstream initialization");
+			lock.unlock();
+			disc_access_lock.unlock();
+			Shutdown();
 			return false;
 		}
 

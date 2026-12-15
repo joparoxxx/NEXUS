@@ -41,6 +41,32 @@ NEXUS is an independently maintained Android PlayStation 2 emulation platform bu
 - **Persistence:** Audit existing DataStore, Room/database schemas, save-state paths and memory-card handling before migration.
 - **Integrations:** Inventory Firebase, Play services, Discord, multiplayer and achievement integrations. Remove or replace only after their purpose, data flows and licensing are understood.
 
+## Current execution status — 2026-12-15
+
+| Workstream | Status | Evidence / remaining work |
+|---|---|---|
+| Phase 0 — project foundation | IN PROGRESS | Feature branch selected; build pins and dual page-size packaging exist. Wrapper/JDK/branch-trigger issues were corrected in this branch; full CI is not yet verified. |
+| Phase 1 — technical audit | IN PROGRESS | Static audit recorded in [REPOSITORY_AUDIT.md](REPOSITORY_AUDIT.md). Native-core, data-flow/license, and device audits remain open. |
+| Emulator lifecycle and native integration | IN PROGRESS | JNI bridge and focused lifecycle tests exist; full native/runtime and game-boot validation is outstanding. |
+| Graphics, save/input/audio, UI | IN PROGRESS | Real implementations and tests exist; device compatibility, accessibility, and long-session behavior are not verified. |
+| Performance baseline | NOT STARTED | No repeatable sustained gameplay result has been recorded. |
+| Release readiness | NOT STARTED | No release build/APK, upgrade test, or signing validation was performed. |
+
+### Prioritized technical backlog
+
+| Priority | Task | Status | Implementation / evidence | Next acceptance gate |
+|---|---|---|---|---|
+| P1 | Make documented Gradle bootstrap match repository requirements | IMPLEMENTED | `gradlew` is executable; README and CI use JDK 21, matching `gradle/gradle-daemon-jvm.properties`; CI push includes `chore/**`. | Run Kotlin tests and the CI workflow with JDK 21 and Android SDK/NDK. |
+| P1 | Cancel and clean up native VM startup timeout | IN PROGRESS | The timeout now releases its locks and enters `AndroidRuntime::Shutdown()`; native build and runtime behavior are not yet verified. | Add a deterministic timeout/cancellation regression test; build and confirm late startup cannot leave a hidden VM or block relaunch. |
+| P1 | Verify core lifecycle and actual game boot on Android | BLOCKED | Static bridge and test inventory recorded; local environment has no configured Android SDK and no device run was available. | Run surface loss/recreation, pause/resume, repeated launch/exit, save/load and game-boot checks on supported hardware. |
+| P1 | Add CI coverage for instrumentation/native runtime behavior | NOT STARTED | Current workflow only runs unit tests and APK packaging/library checks; instrumentation tests are not invoked. | Provide a deterministic, legally safe emulator/device lane and keep hardware-only checks distinct. |
+| P2 | Prevent local arcade manifest path traversal | NOT STARTED | `NativeApp.resolveLocalArcadeAsset()` canonicalizes but does not enforce base-directory containment. | Reject traversal and prove valid nested asset resolution with unit tests. |
+| P2 | Resolve Pro purchase and offline-product policy | NOT STARTED | Billing dependency, permission, and feature gates are present; the master plan already flags inherited purchase behavior for review. | Inventory gated features and confirm NEXUS product IDs, offline behavior, and optional-support policy before changing product behavior. |
+| P2 | Complete integrations/privacy/license audit | NOT STARTED | Firebase, Discord, feedback, multiplayer/WebRTC, achievements, Play services and optional SDKs are present. | Record data flows, permissions, exports, dependency/license provenance and offline behavior. |
+| P2 | Establish sustained performance baseline | NOT STARTED | Profiling tests exist, but no repeatable device/game/frame-time/thermal result is recorded. | Record a reproducible baseline before tuning and compare under identical conditions. |
+
+No implementation is considered **VERIFIED** until its relevant tests/build/device checks have actually passed. See the audit report for the exact commands attempted and their outcomes.
+
 ## Roadmap
 
 ### Phase 0 — Repository and build foundation
