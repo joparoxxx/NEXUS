@@ -2,7 +2,7 @@
 
 **Audit date:** 2026-12-15
 **Repository:** `joparoxxx/NEXUS`  
-**Branch / commit:** `chore/copilot-nexus-skill-system` / `957361b`
+**Branch / commit:** `chore/copilot-nexus-skill-system` / audit updates span `957361b` through the native-oracle commit `1139f28`
 **Overall status:** IN PROGRESS — static first-party audit; native/device validation remains outstanding
 
 ## Scope and limits
@@ -47,7 +47,7 @@ The install identity is `com.joparoxxx.nexus`, the Kotlin namespace remains `com
 
 ### P2 — security, product policy and measurement
 
-6. **Local arcade manifest resolution does not enforce containment in its manifest directory.** `NativeApp.resolveLocalArcadeAsset()` canonicalizes `File(baseDir, relative)` and returns it if it is a file (`app/src/main/java/com/sbro/emucorex/core/NativeApp.kt`, `resolveLocalArcadeAsset`). A manifest-relative `../` path can therefore resolve outside the selected directory. **Recommended:** define the trusted game-library root, require the canonical result to remain beneath it, and add traversal plus valid nested/sibling-path tests. SAF resolution has separate tree-root handling and should retain its existing behavior.
+6. **Local arcade manifest resolution now normalizes and rejects traversal.** `NativeApp.resolveArcadeAssetUri()` uses `ArcadeDocumentIds.normalizeRelativeAssetPath()` before local or SAF resolution, and local resolution uses `resolveContainedFile()` to require canonical containment and a regular file. Focused JVM tests cover traversal, absolute paths, nested resolution and canonical symlink escape. **Status:** implemented; unit execution remains outstanding in this environment.
 7. **Inherited Pro purchase gates remain in the product.** Play Billing is a dependency and permission, and settings code checks `pkg.spec.requiresPro` before enabling options (`app/build.gradle.kts`, `app/src/main/AndroidManifest.xml`, `app/src/main/java/com/sbro/emucorex/ui/settings/SettingsScreen.kt`). The master plan already calls for auditing inherited purchase dependencies/gates. **Recommended:** inventory exactly what is gated and verify that core emulation remains free/offline; decide whether purchase flows are supported for the NEXUS application ID or should become optional community support before release.
 8. **Privacy and licensing review of external integrations is incomplete.** Firebase Analytics/Auth/Firestore, feedback upload, Discord, multiplayer/WebRTC, RetroAchievements, Play services and optional SDK inputs are configured. The manifest declares network and billing permissions and exposes app/deep-link entry points. **Recommended:** document each data flow, consent/retention behavior, offline fallback, merged manifest/exported-component result, dependency provenance and applicable license; do not infer safety from the README's offline-first statement.
 9. **There is no recorded repeatable gameplay performance baseline.** The repository has profiling-oriented device tests and tuning controls, but this pass found no committed benchmark protocol/results covering a named game/scene, device, renderer, sustained frame-time distribution, thermals and memory. **Recommended:** establish a reproducible baseline before performance changes and record raw conditions/results; do not make FPS or compatibility claims without them.
@@ -56,8 +56,9 @@ No P0 issue was confirmed in this static pass. This does not establish that the 
 
 ## Verification record
 
-- **Branch/status/history:** `chore/copilot-nexus-skill-system`, based at `957361b`; no user changes were present before the audit.
+- **Branch/status/history:** `chore/copilot-nexus-skill-system`, based at `957361b`; audit follow-up commits include `1139f28`, with containment tests and native oracle updates committed after that baseline. No user changes were present before the initial audit.
 - **Unit-test attempt:** `bash ./gradlew :app:testDebugUnitTest --no-daemon` — **BLOCKED**, not passed. Gradle 9.6 started, then Java 21 provisioning failed because `api.foojay.io` could not be reached.
+- **Containment follow-up unit-test attempt:** `./gradlew :app:testDebugUnitTest --no-daemon` — **BLOCKED**, not passed. The follow-up run reached the same Foojay Java 21 toolchain download failure.
 - **Build/CI:** not run successfully. No Android SDK path or `local.properties` was available; no CI run was triggered or observed.
 - **Instrumentation/native/game/device:** not run.
 - **Performance/release/APK validation:** not run.
@@ -67,7 +68,7 @@ No P0 issue was confirmed in this static pass. This does not establish that the 
 1. **P1:** Execute the native VM startup timeout cleanup regression in a debug native build.
 2. **P1:** Run the corrected Gradle bootstrap and Kotlin tests in a JDK 21 + Android SDK/NDK environment; run the committed CI workflow on this branch and resolve the first reproducible failure.
 3. **P1:** Add or document a safe emulator/device validation lane for surface lifecycle, pause/resume, save/load, controllers, audio and actual game boot. Use only legally obtained user-provided BIOS/game data.
-4. **P2:** Fix and test local arcade path containment.
+4. **P2:** Run and retain the local arcade containment unit tests in the regular Kotlin test suite.
 5. **P2:** Complete the privacy, purchase-gate, exported-component and license inventory.
 6. **P2:** Capture the first repeatable sustained gameplay performance baseline.
 
