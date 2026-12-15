@@ -1,17 +1,16 @@
-# EmuCoreX
+# NEXUS
 
 [![License: GPL v3+](https://img.shields.io/badge/License-GPLv3%2B-blue.svg)](LICENSE)
-[![Get EmuCoreX on Google Play](https://img.shields.io/badge/Google_Play-100K%2B_Downloads-414141?logo=googleplay&logoColor=white)](https://play.google.com/store/apps/details?id=com.sbro.emucorex)
-[![Support EmuCoreX on Patreon](https://img.shields.io/badge/Patreon-Support%20EmuCoreX-ff424d?logo=patreon&logoColor=white)](https://www.patreon.com/c/emucore/membership)
-[![Join the EmuCoreX Discord](https://img.shields.io/badge/Discord-Join%20our%20server-5865F2?logo=discord&logoColor=white)](https://discord.gg/c5EBeNRpz2)
+[![Support NEXUS on Patreon](https://img.shields.io/badge/Patreon-Support%20NEXUS-ff424d?logo=patreon&logoColor=white)](https://www.patreon.com/c/emucore/membership)
+[![Join the NEXUS Discord](https://img.shields.io/badge/Discord-Join%20our%20server-5865F2?logo=discord&logoColor=white)](https://discord.gg/c5EBeNRpz2)
 
-EmuCoreX is a PlayStation 2 library, launcher, and emulator frontend for Android. It pairs a purpose-built interface with a PCSX2-derived emulation core adapted for Android devices.
+NEXUS is a PlayStation 2 library, launcher, and emulator frontend for Android. It pairs a purpose-built interface with a PCSX2-derived emulation core adapted for Android devices.
 
-Official website: https://emucorex.web.app/
+Official website: https://nexus.web.app/
 
 ## Highlights
 
-- PCSX2-based emulation core adapted by EmuCoreX for Android
+- PCSX2-based emulation core adapted by NEXUS for Android
 - Home screen with cover art, game metadata, recent games, and search
 - BIOS and game folder setup, with recovery when folders become invalid
 - In-game overlay for renderer, aspect ratio, resolution, speedhacks, cheats, FPS, and quick actions
@@ -51,16 +50,18 @@ This repository contains the Android app, including its UI, settings, bridge cod
 - Kotlin + Jetpack Compose
 - Android DataStore
 - JNI bridge to native C++
-- Emulation core derived from PCSX2 and integrated into EmuCoreX's native Android stack
+- Emulation core derived from PCSX2 and integrated into NEXUS's native Android stack
 - Firebase services used by the Android app
 
 ## Current App Scope
 
-EmuCoreX version `0.6.1` currently targets Android with:
+NEXUS is an independent Android-focused fork of EmuCoreX. It preserves upstream history and required third-party notices. The Android application ID and internal Kotlin/JNI namespaces remain unchanged in this first branding pass; changing them requires a separate migration of Firebase configuration, deep links, persisted data, native integration, and install/update behavior.
+
+NEXUS currently carries the upstream `0.6.5` baseline and targets Android with:
 
 - `minSdk 29`
 - `targetSdk 37`
-- package id `com.sbro.emucorex`
+- package id `com.sbro.emucorex` (temporarily retained for migration safety)
 - version `0.6.1`
 
 ## Building Locally
@@ -86,7 +87,7 @@ EmuCoreX version `0.6.1` currently targets Android with:
 ## Project Structure
 
 - `app/` Android application module
-- `app/src/main/java/com/sbro/emucorex` Kotlin app code
+- `app/src/main/java/com/sbro/nexus` Kotlin app code
 - `app/src/main/cpp` Native bridge and core sources
 - `app/src/main/res` Android resources and translations
 
@@ -99,7 +100,7 @@ EmuCoreX version `0.6.1` currently targets Android with:
 
 ## Credits
 
-EmuCoreX builds on the open-source PCSX2 project together with its own Android interface, library system, runtime controls, and handheld-focused UX. The Android bridge has also been rewritten in Kotlin, and the core has been adapted by EmuCoreX for Android. Further work on stability, integration, and core improvements is planned.
+NEXUS builds on the open-source PCSX2 project together with its own Android interface, library system, runtime controls, and handheld-focused UX. The Android bridge has also been rewritten in Kotlin, and the core has been adapted by NEXUS for Android. Further work on stability, integration, and core improvements is planned.
 
 - PCSX2: https://github.com/PCSX2/pcsx2
 
@@ -107,8 +108,8 @@ EmuCoreX builds on the open-source PCSX2 project together with its own Android i
 
 If you want to support ongoing development:
 
-- Google Play: https://play.google.com/store/apps/details?id=com.sbro.emucorex (100K+ downloads)
-- Website: https://emucorex.web.app/
+- Google Play: https://play.google.com/store/apps/details?id=com.sbro.nexus (100K+ downloads)
+- Website: https://nexus.web.app/
 - Patreon: https://www.patreon.com/c/emucore/membership
 - Discord: https://discord.gg/c5EBeNRpz2
 - More apps by the author: https://play.google.com/store/apps/dev?id=7136622298887775989
