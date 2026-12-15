@@ -1,120 +1,115 @@
-# EmuCoreX
+# NEXUS — Android PS2 Emulator
 
-[![License: GPL v3+](https://img.shields.io/badge/License-GPLv3%2B-blue.svg)](LICENSE)
-[![Get EmuCoreX on Google Play](https://img.shields.io/badge/Google_Play-100K%2B_Downloads-414141?logo=googleplay&logoColor=white)](https://play.google.com/store/apps/details?id=com.sbro.emucorex)
-[![Support EmuCoreX on Patreon](https://img.shields.io/badge/Patreon-Support%20EmuCoreX-ff424d?logo=patreon&logoColor=white)](https://www.patreon.com/c/emucore/membership)
-[![Join the EmuCoreX Discord](https://img.shields.io/badge/Discord-Join%20our%20server-5865F2?logo=discord&logoColor=white)](https://discord.gg/c5EBeNRpz2)
+[![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-blue.svg)](LICENSE)
+[![Platform: Android](https://img.shields.io/badge/Platform-Android-3DDC84?logo=android&logoColor=white)](https://www.android.com/)
+[![Architecture: ARM64](https://img.shields.io/badge/Architecture-ARM64-2867D8)](#requirements)
 
-EmuCoreX is a PlayStation 2 library, launcher, and emulator frontend for Android. It pairs a purpose-built interface with a PCSX2-derived emulation core adapted for Android devices.
+**NEXUS** is a free, open-source PlayStation 2 emulator for Android, built on an Android-adapted PCSX2-derived core. It combines a modern game library, configurable controls, per-game settings, save management, graphics options, and an in-game control center.
 
-Official website: https://emucorex.web.app/
+NEXUS is an independent community fork. It is not an official EmuCoreX or PCSX2 release and is not affiliated with their maintainers.
+
+## Product principles
+
+- **Emulation first:** accuracy, compatibility, stable frame pacing, and predictable behavior take priority over cosmetic features.
+- **Premium experience, open access:** the complete emulator remains free and open source. No paid tier is required for core emulation.
+- **Device-aware defaults:** performance options should be based on hardware capabilities and measured behavior, not universal “maximum” presets.
+- **Respect player data:** preserve game-folder permissions, BIOS references, memory cards, save states, and settings.
+- **Offline capable:** local game launching and core emulator features must not depend on an account or network connection.
+- **Transparent engineering:** document limitations, keep upstream notices, and validate changes before release.
+
+## Current product identity
+
+| Item | Value |
+| --- | --- |
+| App name | NEXUS |
+| Android application ID | `com.joparoxxx.nexus` |
+| Version | `1.0.0` |
+| Version code | `270` |
+| Minimum Android | Android 10 (API 29) |
+| Target Android | API 37 |
+| Supported ABI | ARM64 / `arm64-v8a` |
+| Native page-size variants | 4 KiB and 16 KiB |
+| Distribution | Free and open source |
+
+The Kotlin source namespace remains `com.sbro.emucorex` for now to avoid a broad package refactor. The installable Android application ID is already NEXUS. A package rename is an app identity change; installing NEXUS does not automatically migrate private data from an existing EmuCoreX installation.
 
 ## Highlights
 
-- PCSX2-based emulation core adapted by EmuCoreX for Android
-- Home screen with cover art, game metadata, recent games, and search
-- BIOS and game folder setup, with recovery when folders become invalid
-- In-game overlay for renderer, aspect ratio, resolution, speedhacks, cheats, FPS, and quick actions
-- Save state manager, BIOS boot, and library navigation from the side drawer
-- RetroAchievements integration and a dedicated achievements screen
-- Cheat management with `.pnach` import, editing, and per-game activation in overlay
-- Advanced graphics and GS hack controls, including device-safe defaults for MediaTek
-- Physical gamepad remapping and gamepad-aware UI flows
+- PCSX2-derived PlayStation 2 emulation core adapted for Android
+- Game library with cover art, metadata, search, sorting, and recent games
+- BIOS and game-folder setup using Android's document picker
+- In-game overlay for graphics, speed, cheats, FPS, and quick actions
+- Save-state manager and automatic save options
+- Per-game settings and controller mapping
+- RetroAchievements integration
+- Vulkan/OpenGL renderer options and device-aware graphics settings
+- Touch controls and physical gamepad support
+- Optional online integrations; local emulation remains the core experience
 
-## Recommended Specifications
+Feature availability can vary by device, game, Android version, and optional build dependencies. No performance or compatibility guarantee is implied.
 
-- **Chipset:** Snapdragon 855 or a comparably powerful MediaTek chipset, such as Dimensity 900 or Dimensity 1080
-- **Memory:** at least 4 GB of RAM; 6 GB is recommended for more stable emulation
+## Requirements
 
-## Screenshots
+- Android 10 (API 29) or newer
+- ARM64 Android device
+- Your own legally obtained PS2 BIOS
+- Your own legally obtained game dumps
 
-In-game captures running on a Snapdragon 8 Elite Gen 5 device with the Vulkan renderer:
+Performance depends heavily on the device CPU/GPU, thermals, renderer, game, and graphics settings. A higher resolution or speedhack setting is not automatically faster or more accurate.
 
-| Tekken 5 | Need for Speed: Most Wanted |
-| --- | --- |
-| ![Tekken 5](Screenshot/tekken-5.jpg?v=2) | ![Need for Speed: Most Wanted](Screenshot/need-for-speed-most-wanted.jpg?v=2) |
+## Building
 
-| Shadow of the Colossus | SoulCalibur II |
-| --- | --- |
-| ![Shadow of the Colossus](Screenshot/shadow-of-the-colossus.jpg?v=2) | ![SoulCalibur II](Screenshot/soulcalibur-ii.jpg?v=2) |
+### Toolchain
 
-| God of War II |
-| --- |
-| ![God of War II](Screenshot/god-of-war-ii.jpg?v=2) |
+- Android Studio / Android SDK
+- JDK 17
+- Android NDK `29.0.14206865`
+- CMake `3.22.1`
+- Rust toolchain with `aarch64-linux-android` target
+- Gradle wrapper included in this repository
 
-## What This Repository Contains
+### Debug APK
 
-This repository contains the Android app, including its UI, settings, bridge code, and native emulation core integration.
+Linux/macOS:
+```bash
+./gradlew :app:assembleDebug
+```
 
-## Tech Stack
-
-- Kotlin + Jetpack Compose
-- Android DataStore
-- JNI bridge to native C++
-- Emulation core derived from PCSX2 and integrated into EmuCoreX's native Android stack
-- Firebase services used by the Android app
-
-## Current App Scope
-
-EmuCoreX version `0.6.1` currently targets Android with:
-
-- `minSdk 29`
-- `targetSdk 37`
-- package id `com.sbro.emucorex`
-- version `0.6.1`
-
-## Building Locally
-
-### Requirements
-
-- Android Studio with Android SDK and NDK configured
-- JDK compatible with the Gradle setup in this project
-- A device or emulator for Android testing
-
-### Debug Build
-
+Windows:
 ```powershell
 .\gradlew :app:assembleDebug
 ```
 
-### Release Build
+### Release APK
 
-```powershell
-.\gradlew :app:assembleRelease
+Configure release signing values locally (never commit signing keys or passwords), then run:
+
+```bash
+./gradlew :app:assembleRelease
 ```
 
-## Project Structure
+The app build includes separate 4 KiB and 16 KiB native core packaging. Keep both variants intact unless a replacement has been validated on devices with the corresponding memory page size.
 
-- `app/` Android application module
-- `app/src/main/java/com/sbro/emucorex` Kotlin app code
-- `app/src/main/cpp` Native bridge and core sources
-- `app/src/main/res` Android resources and translations
+## Repository layout
 
-## Notes
+- `app/` — Android application, Compose UI, persistence, JNI bridge, and native integration
+- `native-ui/` — shared native UI module
+- `docs/` — product plan, audit, design system, and contribution guidance
+- `app/src/main/cpp/pcsx2/` — PCSX2-derived native source and third-party components
 
-- BIOS files and game images are not distributed with this project.
-- You must use your own legally obtained BIOS files and game dumps.
-- Compatibility, performance, and graphics behavior vary by device and renderer.
-- Releases marked as "parallel" are identical to the primary build but use an alternate package ID to allow side-by-side installation.
+## Legal and attribution
 
-## Credits
+NEXUS does not distribute BIOS files, copyrighted game images, or proprietary SDK credentials. Users must provide their own legally obtained BIOS and game dumps.
 
-EmuCoreX builds on the open-source PCSX2 project together with its own Android interface, library system, runtime controls, and handheld-focused UX. The Android bridge has also been rewritten in Kotlin, and the core has been adapted by EmuCoreX for Android. Further work on stability, integration, and core improvements is planned.
+This project contains and derives from GPL-licensed PCSX2 code and is distributed under GPL-3.0-or-later, alongside applicable third-party licenses. Preserve all copyright notices and license files when redistributing.
 
 - PCSX2: https://github.com/PCSX2/pcsx2
+- Original EmuCoreX project: https://github.com/sashkinbro/EmuCoreX
 
-## Support
+See [LICENSE](LICENSE), [LICENSE.SGSR](LICENSE.SGSR), and third-party notices in the source tree.
 
-If you want to support ongoing development:
+## Contributing
 
-- Google Play: https://play.google.com/store/apps/details?id=com.sbro.emucorex (100K+ downloads)
-- Website: https://emucorex.web.app/
-- Patreon: https://www.patreon.com/c/emucore/membership
-- Discord: https://discord.gg/c5EBeNRpz2
-- More apps by the author: https://play.google.com/store/apps/dev?id=7136622298887775989
+Read [Branching and Contributing](docs/BRANCHING_AND_CONTRIBUTING.md) before opening a pull request. Product direction and acceptance gates are tracked in [NEXUS Master Plan](docs/NEXUS_MASTER_PLAN.md). The visual system is documented in [Brand Guidelines](docs/BRAND_GUIDELINES.md).
 
-## License
-
-This project includes and derives from GPL-licensed PCSX2 code, so the repository is distributed under the GNU General Public License v3.0 or later.
-
-See [LICENSE](LICENSE) for details.
+Do not submit BIOS files, game dumps, signing credentials, proprietary SDK binaries, or personal data.
