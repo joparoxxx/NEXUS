@@ -4,6 +4,7 @@
 
 #include "emucorex/tfx_preparation_job.h"
 
+#include <chrono>
 #include <condition_variable>
 #include <future>
 #include <memory>
@@ -52,6 +53,9 @@ public:
 	bool GetNativeSurface(void** window, int* width, int* height, float* refresh_rate) const;
 
 	bool StartVm(std::string path, bool boot_elf, int probe_steps, bool boot_irx = false);
+#if defined(EMUCOREX_ENABLE_NATIVE_SELF_TESTS)
+	bool RunVmStartupTimeoutCleanupTest();
+#endif
 #if defined(EMUCOREX_ENABLE_TFX_PREPARATION)
 	bool CheckTFXPreparationReadiness();
 	bool StartTFXPreparation();
@@ -133,6 +137,7 @@ private:
 	bool surface_suspended_ = false;
 	uint64_t surface_generation_ = 0;
 	VmStartupState startup_state_ = VmStartupState::Idle;
+	std::chrono::milliseconds vm_startup_timeout_{std::chrono::seconds(45)};
 	int api_version_ = 0;
 	void* native_window_ = nullptr;
 	int surface_width_ = 0;

@@ -1035,6 +1035,11 @@ int AndroidRuntime::RunTFXPreparationRuntimeTests()
 			"real preparation releases Vulkan and restores GS state without initializing a VM");
 	}
 
+	const bool startup_timeout_state_is_clean =
+		RunVmStartupTimeoutCleanupTest();
+	check(startup_timeout_state_is_clean,
+		"VM startup rejection cleans runtime state and joins the startup worker");
+
 	std::printf("RESULT checks=%u failures=%u\n", checks, failures);
 	return failures ? 1 : 0;
 }
@@ -1277,6 +1282,27 @@ void AndroidRuntime::TFXPreparationThreadMain(VmLaunchConfig config, std::shared
 
 #endif
 
+#if defined(EMUCOREX_ENABLE_NATIVE_SELF_TESTS)
+bool AndroidRuntime::RunVmStartupTimeoutCleanupTest()
+{
+	{
+		std::lock_guard lock(mutex_);
+		if (vm_active_ || vm_thread_.joinable())
+			return false;
+		vm_active_ = true;
+		paused_ = false;
+		startup_state_ = VmStartupState::Pending;
+		vm_thread_ = std::thread([]() {
+			std::this_thread::sleep_for(std::chrono::milliseconds(25));
+		});
+	}
+	Shutdown();
+	std::lock_guard lock(mutex_);
+	return !vm_active_ && !vm_thread_.joinable() &&
+		startup_state_ != VmStartupState::Pending;
+}
+#endif
+
 bool AndroidRuntime::StartVm(std::string path, bool boot_elf, int probe_steps, bool boot_irx)
 {
 	std::unique_lock disc_access_lock(s_disc_access_mutex);
@@ -1341,7 +1367,7 @@ bool AndroidRuntime::StartVm(std::string path, bool boot_elf, int probe_steps, b
 		startup_state_ = VmStartupState::Pending;
 		vm_thread_ = std::thread(&AndroidRuntime::VmThreadMain, this, std::move(config));
 
-		const bool startup_reported = startup_cv_.wait_for(lock, std::chrono::seconds(45), [this]() {
+		const bool startup_reported = startup_cv_.wait_for(lock, vm_startup_timeout_, [this]() {
 			return startup_state_ != VmStartupState::Pending;
 		});
 		if (!startup_reported)
