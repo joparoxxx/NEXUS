@@ -4,7 +4,7 @@ project(EmuCoreXArmAndroid LANGUAGES C CXX)
 add_subdirectory(third_party/astc-encoder)
 
 set(EMUCOREX_CPP_DIR "${CMAKE_CURRENT_LIST_DIR}/.." CACHE PATH "EmuCoreX native source root")
-set(PCSX2_UPSTREAM_DIR "${EMUCOREX_CPP_DIR}/PCSX2" CACHE PATH "Clean PCSX2 upstream checkout")
+set(PCSX2_UPSTREAM_DIR "${EMUCOREX_CPP_DIR}/pcsx2" CACHE PATH "Clean PCSX2 upstream checkout")
 option(EMUCOREX_LINK_UPSTREAM_PCSX2 "Link the upstream PCSX2 core into libemucore.so" ON)
 option(EMUCOREX_ENABLE_NATIVE_SELF_TESTS "Enable debug-only native core self-tests" OFF)
 option(EMUCOREX_ENABLE_TFX_PREPARATION "Include experimental Vulkan warmup in a diagnostic core" OFF)
