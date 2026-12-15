@@ -6,7 +6,7 @@
 
 NEXUS is a PlayStation 2 library, launcher, and emulator frontend for Android. It pairs a purpose-built interface with a PCSX2-derived emulation core adapted for Android devices.
 
-Official website: https://nexus.web.app/
+Upstream project website: https://emucorex.web.app/
 
 ## Highlights
 
@@ -62,7 +62,7 @@ NEXUS currently carries the upstream `0.6.5` baseline and targets Android with:
 - `minSdk 29`
 - `targetSdk 37`
 - package id `com.sbro.emucorex` (temporarily retained for migration safety)
-- version `0.6.1`
+- version `0.6.5`
 
 ## Building Locally
 
@@ -87,7 +87,7 @@ NEXUS currently carries the upstream `0.6.5` baseline and targets Android with:
 ## Project Structure
 
 - `app/` Android application module
-- `app/src/main/java/com/sbro/nexus` Kotlin app code
+- `app/src/main/java/com/sbro/emucorex` Kotlin app code
 - `app/src/main/cpp` Native bridge and core sources
 - `app/src/main/res` Android resources and translations
 
@@ -96,7 +96,7 @@ NEXUS currently carries the upstream `0.6.5` baseline and targets Android with:
 - BIOS files and game images are not distributed with this project.
 - You must use your own legally obtained BIOS files and game dumps.
 - Compatibility, performance, and graphics behavior vary by device and renderer.
-- Releases marked as "parallel" are identical to the primary build but use an alternate package ID to allow side-by-side installation.
+- The application ID and internal namespaces still match the upstream baseline; NEXUS-specific package migration is intentionally deferred.
 
 ## Credits
 
@@ -108,10 +108,7 @@ NEXUS builds on the open-source PCSX2 project together with its own Android inte
 
 If you want to support ongoing development:
 
-- Google Play: https://play.google.com/store/apps/details?id=com.sbro.nexus (100K+ downloads)
-- Website: https://nexus.web.app/
-- Patreon: https://www.patreon.com/c/emucore/membership
-- Discord: https://discord.gg/c5EBeNRpz2
+- Upstream support and community links are retained for attribution only; NEXUS does not claim the upstream Play Store listing or services.
 - More apps by the author: https://play.google.com/store/apps/dev?id=7136622298887775989
 
 ## License
