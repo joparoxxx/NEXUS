@@ -1,14 +1,15 @@
 # NEXUS — Android PS2 Emulator
 
-**Status:** Foundation / audit phase  
+**Status:** Premium foundation implementation  
 **Distribution:** Free and open source  
-**Platform:** Android  
+**Platform:** Android only  
 **Upstream:** [sashkinbro/EmuCoreX](https://github.com/sashkinbro/EmuCoreX)  
-**Baseline:** EmuCoreX v0.6.5, commit `d46e02cdde2868b3ffc2b121b6067268cc6c4514`
+**Baseline:** EmuCoreX v0.6.5, commit `d46e02cdde2868b3ffc2b121b6067268cc6c4514`  
+**NEXUS app identity:** `com.joparoxxx.nexus`, version `1.0.0 (270)`
 
 ## Product vision
 
-NEXUS is an independently maintained Android PlayStation 2 emulation platform built on the EmuCoreX codebase and its PCSX2-derived native core. “Premium” describes product quality and completeness; core emulator functionality remains free and open source.
+NEXUS is an independently maintained Android PlayStation 2 emulation platform built on the EmuCoreX codebase and its PCSX2-derived native core. “Premium” describes product quality, polish, reliability, and completeness. The full emulator remains free and open source; core functionality is not gated behind payment.
 
 ## Product principles
 
@@ -19,6 +20,17 @@ NEXUS is an independently maintained Android PlayStation 2 emulation platform bu
 5. Keep native-core changes small, documented and regression-tested.
 6. Do not distribute BIOS files, copyrighted game images, or proprietary SDK binaries.
 7. Preserve all upstream notices and comply with each inherited component's license.
+8. Treat accessibility, readability, responsive layouts, and controller navigation as product requirements.
+9. Never advertise unsupported features or promise performance gains without repeatable measurements.
+
+## Premium experience definition
+
+- **Identity:** consistent NEXUS naming, iconography, colors, typography, and release metadata.
+- **Interface:** clear hierarchy, purposeful motion, consistent spacing, polished empty/loading/error states, and responsive layouts.
+- **Gameplay:** reliable launch/pause/resume/exit, responsive touch and physical controls, safe save/load flows, and per-game configuration.
+- **Graphics:** understandable renderer and quality controls, safe defaults, clear compatibility notes, and useful diagnostics.
+- **Reliability:** reproducible Android builds, Kotlin tests, native validation, crash diagnostics, and data-preserving migrations.
+- **Trust:** offline-first behavior, transparent permissions/network usage, open licensing, and no deceptive “Pro” paywalls.
 
 ## Architecture direction
 
@@ -31,36 +43,43 @@ NEXUS is an independently maintained Android PlayStation 2 emulation platform bu
 
 ## Roadmap
 
-### Phase 0 — Foundation
-- Verify upstream baseline and complete source inventory.
-- Document module boundaries, build requirements and third-party licenses.
-- Establish baseline build/test commands and known limitations.
-- Create architecture, feature and risk registers.
+### Phase 0 — Repository and build foundation
+- [x] Preserve the upstream baseline on `main`.
+- [x] Establish `develop` and feature/fix branch policy.
+- [x] Add Android CI for patch verification, Kotlin unit tests, debug APK build, and 4 KiB/16 KiB library checks.
+- [x] Validate a successful CI build on the Android validation branch.
+- [ ] Complete native/JNI, persistence, privacy, and third-party license audits.
 
 ### Phase 1 — Product identity and design system
-- Define NEXUS visual identity and Compose design tokens.
-- Build reusable navigation, typography, color, spacing and component foundations.
-- Redesign screens incrementally without changing emulator behavior.
+- [x] Set the visible app name to NEXUS.
+- [x] Set Android application ID to `com.joparoxxx.nexus`.
+- [x] Establish NEXUS launcher mark and core color tokens.
+- [x] Replace inherited upstream-facing README with independent NEXUS documentation.
+- [ ] Apply and verify a consistent design system across library, game details, settings, and in-game overlays.
+- [ ] Verify light/dark theme contrast and accessibility on real devices.
 
 ### Phase 2 — Application and native reliability
-- Audit JNI lifecycle, process boundaries, crash handling and resource ownership.
-- Add tests around launch, shutdown, pause/resume and error reporting.
-- Preserve data compatibility and document any unavoidable migration.
+- [ ] Audit JNI lifecycle, process boundaries, crash handling and resource ownership.
+- [ ] Add tests around launch, shutdown, pause/resume and error reporting.
+- [ ] Preserve data compatibility and document any unavoidable migration.
+- [ ] Add regression coverage for save states, memory cards, and SAF folder permissions.
 
 ### Phase 3 — Graphics and diagnostics
-- Inventory existing renderers and GS settings.
-- Add validated configuration profiles and explanatory controls.
-- Improve diagnostics, frame pacing visibility and performance measurement.
-- Do not claim unsupported frame generation, upscaling or performance gains.
+- [ ] Inventory existing renderers and GS settings.
+- [ ] Add validated configuration profiles and explanatory controls.
+- [ ] Improve diagnostics, frame pacing visibility and performance measurement.
+- [ ] Do not claim unsupported frame generation, upscaling or performance gains.
 
 ### Phase 4 — Gaming experience
-- Improve library management, controller mapping, save management and per-game profiles.
-- Verify each feature end-to-end and test data preservation.
+- [ ] Improve library management, controller mapping, save management and per-game profiles.
+- [ ] Verify each feature end-to-end and test data preservation.
+- [ ] Improve onboarding so BIOS, game folders, and controls are easy to configure.
 
 ### Phase 5 — Release readiness
-- Run build, native, instrumentation and regression tests.
-- Verify license notices, source distribution and release provenance.
-- Publish reproducible build instructions and a public changelog.
+- [ ] Run build, native, instrumentation and regression tests.
+- [ ] Verify license notices, source distribution and release provenance.
+- [ ] Publish reproducible build instructions and a public changelog.
+- [ ] Test release signing and install/update behavior on supported Android versions.
 
 ## Branch policy
 
@@ -78,7 +97,12 @@ A feature is complete only when:
 - Existing game launch, save/load and controller flows are not regressed.
 - Build and runtime requirements are documented.
 - User data and offline behavior are preserved where applicable.
+- Accessibility and controller/focus navigation remain usable.
 
-## Initial constraints
+## Compatibility-sensitive areas
 
-The initial fork commit is the exact v0.6.5 baseline. The existing application identity, native library names, 4 KiB/16 KiB page-size build variants, dependency graph and release signing flow must be treated as compatibility-sensitive. Package renaming and broad refactoring are explicitly deferred until the audit is complete.
+- Android application ID changes app identity and does not migrate private app data from the previous package.
+- The Kotlin namespace remains `com.sbro.emucorex` temporarily to avoid a risky broad refactor; internal package migration is separate work.
+- Native library names and the 4 KiB/16 KiB page-size variants must remain intact.
+- Save states, memory cards, database schemas, and persisted DataStore keys must not be changed casually.
+- Optional Firebase, Play services, Discord, multiplayer, WebRTC, and RetroAchievements integrations need individual privacy, dependency, and licensing review.
