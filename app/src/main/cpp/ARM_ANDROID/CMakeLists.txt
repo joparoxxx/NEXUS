@@ -56,8 +56,8 @@ function(emucorex_verify_upstream_file relative_path expected_sha256)
 	endif()
 endfunction()
 
-emucorex_verify_upstream_file("pcsx2/Achievements.cpp" "42a9b7db072c04b6799cde71d37d703b79f2dc0557c29b6b92628599bf7630da")
-emucorex_verify_upstream_file("pcsx2/Achievements.h" "9cdcb4d7957a2af743f2d8fcb3de42433b35f75b209d25a60ab1eb1bbf3442ff")
+emucorex_verify_upstream_file("pcsx2/Achievements.cpp" "4658de6a4c50562324f8c3ef4328477c308798a587bec2235634820e515282e9")
+emucorex_verify_upstream_file("pcsx2/Achievements.h" "e6423dca226b1f001875e4bf0a63bb3582fc3245b71006a4130650676ba80a84")
 emucorex_verify_upstream_file("pcsx2/Host.cpp" "4c6b27e56f8c1887f8c7411348cf667070b8aad9a2266cf8a76246c315e839e4")
 
 if(EMUCOREX_LINK_UPSTREAM_PCSX2)
