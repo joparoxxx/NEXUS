@@ -67,11 +67,11 @@ android {
     ndkVersion = emucorexNdkVersion
 
     defaultConfig {
-        applicationId = "com.sbro.emucorex"
+        applicationId = "com.joparoxxx.nexus"
         minSdk = 29
         targetSdk = 37
-        versionCode = 269
-        versionName = "0.6.5"
+        versionCode = 270
+        versionName = "1.0.0"
 
         buildConfigField("String", "FEEDBACK_ENDPOINT", buildConfigString(feedbackEndpoint))
         buildConfigField("String", "FEEDBACK_API_KEY", buildConfigString(feedbackApiKey))
