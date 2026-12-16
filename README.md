@@ -110,6 +110,6 @@ See [LICENSE](LICENSE), [LICENSE.SGSR](LICENSE.SGSR), and third-party notices in
 
 ## Contributing
 
-Read [Branching and Contributing](docs/BRANCHING_AND_CONTRIBUTING.md) before opening a pull request. Product direction and acceptance gates are tracked in [NEXUS Master Plan](docs/NEXUS_MASTER_PLAN.md). The visual system is documented in [Brand Guidelines](docs/BRAND_GUIDELINES.md).
+Read [Branching and Contributing](docs/BRANCHING_AND_CONTRIBUTING.md) before opening a pull request. The execution sequence and acceptance gates are tracked in [NEXUS Roadmap](docs/ROADMAP.md) and the [NEXUS Master Plan](docs/NEXUS_MASTER_PLAN.md). The visual system is documented in [Brand Guidelines](docs/BRAND_GUIDELINES.md).
 
 Do not submit BIOS files, game dumps, signing credentials, proprietary SDK binaries, or personal data.
