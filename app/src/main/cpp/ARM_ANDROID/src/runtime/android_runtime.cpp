@@ -1282,6 +1282,18 @@ void AndroidRuntime::TFXPreparationThreadMain(VmLaunchConfig config, std::shared
 
 #endif
 
+bool AndroidRuntime::CleanupTimedOutVmStartup(std::unique_lock<std::mutex>& runtime_lock,
+	std::unique_lock<std::mutex>& disc_access_lock)
+{
+	__android_log_write(ANDROID_LOG_ERROR, LOG_TAG, "VM start timed out waiting for upstream initialization");
+	if (runtime_lock.owns_lock())
+		runtime_lock.unlock();
+	if (disc_access_lock.owns_lock())
+		disc_access_lock.unlock();
+	Shutdown();
+	return false;
+}
+
 #if defined(EMUCOREX_ENABLE_NATIVE_SELF_TESTS)
 bool AndroidRuntime::RunVmStartupTimeoutCleanupTest()
 {
@@ -1296,9 +1308,16 @@ bool AndroidRuntime::RunVmStartupTimeoutCleanupTest()
 			std::this_thread::sleep_for(std::chrono::milliseconds(25));
 		});
 	}
-	Shutdown();
-	std::lock_guard lock(mutex_);
-	return !vm_active_ && !vm_thread_.joinable() &&
+
+	// Exercise the exact cleanup path used by StartVm after its startup wait expires.
+	// Holding both locks here verifies the helper releases them before Shutdown()
+	// reacquires the disc/runtime locks and joins the worker.
+	std::unique_lock disc_access_lock(s_disc_access_mutex);
+	std::unique_lock runtime_lock(mutex_);
+	const bool timed_out = !CleanupTimedOutVmStartup(runtime_lock, disc_access_lock);
+	const bool locks_released = !runtime_lock.owns_lock() && !disc_access_lock.owns_lock();
+	std::lock_guard verify_lock(mutex_);
+	return timed_out && locks_released && !vm_active_ && !vm_thread_.joinable() &&
 		startup_state_ != VmStartupState::Pending;
 }
 #endif
@@ -1371,13 +1390,7 @@ bool AndroidRuntime::StartVm(std::string path, bool boot_elf, int probe_steps, b
 			return startup_state_ != VmStartupState::Pending;
 		});
 		if (!startup_reported)
-		{
-			__android_log_write(ANDROID_LOG_ERROR, LOG_TAG, "VM start timed out waiting for upstream initialization");
-			lock.unlock();
-			disc_access_lock.unlock();
-			Shutdown();
-			return false;
-		}
+			return CleanupTimedOutVmStartup(lock, disc_access_lock);
 
 		return startup_state_ == VmStartupState::Succeeded;
 	}
