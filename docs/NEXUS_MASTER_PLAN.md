@@ -133,3 +133,10 @@ A feature is complete only when:
 - Native library names and the 4 KiB/16 KiB page-size variants must remain intact.
 - Save states, memory cards, database schemas, and persisted DataStore keys must not be changed casually.
 - Optional Firebase, Play services, Discord, multiplayer, WebRTC, and RetroAchievements integrations need individual privacy, dependency, and licensing review.
+
+
+## CI progress update — 2026-12-16
+
+Android Build Validation [run #79](https://github.com/joparoxxx/NEXUS/actions/runs/49707561185) passed on `fix/native-vm-timeout-regression` at `40a4e58f2a89527762fcc1969f3560e4056b8288`. Verified in that run: Kotlin unit tests; Debug APK builds with both 4 KiB and 16 KiB native cores; packaged-library checks; and the focused `NativeVmStartupTimeoutTest` executed on an Android API 35 emulator. The native VM startup timeout cleanup task and its dedicated emulator regression test are now **VERIFIED in CI**.
+
+This is not a physical-device or gameplay pass. Next roadmap gate: validate Android lifecycle behavior (surface loss/recreation, pause/resume, repeated launch/exit, save/load, controller and audio paths), followed by actual PS2 game boot on ARM64 hardware with user-supplied BIOS/game data. Performance baseline and release readiness remain open.
