@@ -67,11 +67,11 @@ android {
     ndkVersion = emucorexNdkVersion
 
     defaultConfig {
-        applicationId = "com.sbro.emucorex"
+        applicationId = "com.joparoxxx.nexus"
         minSdk = 29
         targetSdk = 37
-        versionCode = 269
-        versionName = "0.6.5"
+        versionCode = 270
+        versionName = "1.0.0"
 
         buildConfigField("String", "FEEDBACK_ENDPOINT", buildConfigString(feedbackEndpoint))
         buildConfigField("String", "FEEDBACK_API_KEY", buildConfigString(feedbackApiKey))
@@ -176,7 +176,7 @@ android {
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
-                "src/main/cpp/PCSX2/3rdparty/SDL3/android-project/app/proguard-rules.pro"
+                "src/main/cpp/pcsx2/3rdparty/SDL3/android-project/app/proguard-rules.pro"
             )
         }
     }
@@ -196,8 +196,8 @@ android {
     }
     sourceSets {
         getByName("main") {
-            assets.srcDir("src/main/cpp/PCSX2/bin")
-            java.srcDir("src/main/cpp/PCSX2/3rdparty/SDL3/android-project/app/src/main/java")
+            assets.srcDir("src/main/cpp/pcsx2/bin")
+            java.srcDir("src/main/cpp/pcsx2/3rdparty/SDL3/android-project/app/src/main/java")
             // Populated only by tools/build_universal_page_release.ps1.
             jniLibs.srcDir(file("build/generated/page-size-jni-libs"))
             discordSdkDirectory?.let(jniLibs::srcDir)
@@ -219,7 +219,7 @@ android {
     }
 }
 
-val bundledPatchesArchive = layout.projectDirectory.file("src/main/cpp/PCSX2/bin/resources/patches.zip")
+val bundledPatchesArchive = layout.projectDirectory.file("src/main/cpp/pcsx2/bin/resources/patches.zip")
 val bundledPatchesSha256 = "aa14a46908c1114e0c0f1c06accbfa7efc83c1768fb501699e043cbdb1af797f"
 
 val verifyBundledPatches by tasks.registering {

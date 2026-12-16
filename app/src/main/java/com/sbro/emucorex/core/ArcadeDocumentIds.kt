@@ -1,5 +1,7 @@
 package com.sbro.emucorex.core
 
+import java.io.File
+
 /**
  * Pure document-ID helpers used by arcade SAF asset resolution.
  *
@@ -9,6 +11,23 @@ package com.sbro.emucorex.core
  * when a document ID does not follow it.
  */
 internal object ArcadeDocumentIds {
+
+    fun normalizeRelativeAssetPath(relativePath: String): String? {
+        val normalized = relativePath.replace('\\', '/')
+        if (normalized.isBlank() || normalized.startsWith('/')) return null
+        val parts = normalized.split('/')
+        if (parts.any { it.isEmpty() || it == "." || it == ".." }) return null
+        return parts.joinToString("/")
+    }
+
+    fun resolveContainedFile(baseDir: File, relativePath: String): File? {
+        val normalized = normalizeRelativeAssetPath(relativePath) ?: return null
+        val base = baseDir.canonicalFile
+        val target = File(base, normalized).canonicalFile
+        val basePrefix = base.path.trimEnd(File.separatorChar) + File.separatorChar
+        if (target.path != base.path && !target.path.startsWith(basePrefix)) return null
+        return target.takeIf(File::isFile)
+    }
 
     /** Parent directory document ID, or null when [documentId] is opaque. */
     fun parentDocumentId(documentId: String): String? {

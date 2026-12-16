@@ -78,7 +78,7 @@ object NativeApp {
     @JvmStatic
     fun resolveArcadeAssetUri(manifestUri: String, relativePath: String): String? {
         val context = getContext() ?: return null
-        val relative = relativePath.replace('\\', '/').trim('/')
+        val relative = ArcadeDocumentIds.normalizeRelativeAssetPath(relativePath) ?: return null
         if (relative.isEmpty()) return null
         val resolved = runCatching {
             if (manifestUri.startsWith("content://")) {
@@ -105,8 +105,9 @@ object NativeApp {
         }
         val baseDir = manifestFile.parentFile ?: File(manifestPath).parentFile
         if (baseDir != null) {
-            val target = File(baseDir, relative).canonicalFile
-            if (target.isFile) return target.absolutePath
+            ArcadeDocumentIds.resolveContainedFile(baseDir, relative)?.let { target ->
+                return target.absolutePath
+            }
         }
 
         // The library can keep a plain path after the direct file grant disappears (for
