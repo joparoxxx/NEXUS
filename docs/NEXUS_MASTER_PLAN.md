@@ -152,3 +152,8 @@ See [ANDROID_DEVICE_VALIDATION.md](ANDROID_DEVICE_VALIDATION.md) for fixture sta
 ## CI progress update — 2026-12-16 (run #83)
 
 Android Build Validation [run #83](https://github.com/joparoxxx/NEXUS/actions/runs/49715841335) completed with conclusion **SUCCESS** on `1166852854b6fc54e2cd850ce4f1c6be84aab96c`. The workflow completed Kotlin unit tests, Debug APK assembly for 4 KiB and 16 KiB native cores, native-library packaging checks, and the Android API 35 emulator `connectedDebugAndroidTest` step configured with `NativeVmStartupTimeoutTest`, `EeFpuDivRoundingInstrumentedTest`, `EmulatorDataStorageInstrumentedTest`, and `StorageSelectionInstrumentedTest`. The emulator Gradle task returned `BUILD SUCCESSFUL`. The job log does not expose individual per-test result lines, so record this as a successful CI instrumentation task, not as proof of physical-device behavior or game boot. Physical ARM64 lifecycle and actual game boot remain **NOT VERIFIED**.
+
+
+## Audit follow-up — integration data-flow inventory
+
+A first-party source inventory is now recorded in [REPOSITORY_AUDIT.md](REPOSITORY_AUDIT.md): feedback uploads, Firestore cloud profiles, Discord OAuth token storage, multiplayer signaling, RetroAchievements account progress, and Play Billing/Pro gates. The review identified concrete data categories and remaining verification work (backend rules, payload redaction/consent, OAuth protections, signaling retention/IP exposure, credential/cache clearing, product-ID validity, and exported-component validation). This is **IN PROGRESS**, not a completed privacy/security clearance. No product gates or network integrations were changed without a verified policy decision.
