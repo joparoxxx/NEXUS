@@ -109,6 +109,7 @@ fun FeedbackScreen(onBackClick: () -> Unit) {
     var isLoadingLibrary by remember { mutableStateOf(true) }
     var message by rememberSaveable { mutableStateOf("") }
     var isQueueing by remember { mutableStateOf(false) }
+    var includeDiagnostics by rememberSaveable { mutableStateOf(false) }
     var isInspectingAttachments by remember { mutableStateOf(false) }
     var showAttachmentSourceDialog by remember { mutableStateOf(false) }
     var showDiscardDialog by remember { mutableStateOf(false) }
