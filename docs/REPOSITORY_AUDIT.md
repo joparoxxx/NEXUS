@@ -73,3 +73,10 @@ No P0 issue was confirmed in this static pass. This does not establish that the 
 6. **P2:** Capture the first repeatable sustained gameplay performance baseline.
 
 The vendor PCSX2-derived core, physical-device behavior and public-release readiness remain **IN PROGRESS**, not VERIFIED.
+
+
+## CI follow-up — 2026-12-16 (run #79)
+
+**Update:** Android Build Validation run [#79](https://github.com/joparoxxx/NEXUS/actions/runs/49707561185) completed with conclusion **SUCCESS** on commit `40a4e58f2a89527762fcc1969f3560e4056b8288`. All workflow steps passed, including Kotlin unit tests, Debug APK builds for 4 KiB and 16 KiB native cores, package verification, and `NativeVmStartupTimeoutTest` on the Android API 35 emulator. The focused native VM startup timeout regression is therefore **CI-VERIFIED**. This does not verify physical-device behavior, real game boot, sustained performance, or release readiness.
+
+**Next:** proceed to Android lifecycle validation (surface destruction/recreation, pause/resume, repeated launch/exit, save/load, controller and audio behavior), then test an actual legally supplied PS2 game/BIOS on physical ARM64 hardware. Keep those results separate from emulator CI evidence.
