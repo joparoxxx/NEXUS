@@ -80,3 +80,19 @@ The vendor PCSX2-derived core, physical-device behavior and public-release readi
 **Update:** Android Build Validation run [#79](https://github.com/joparoxxx/NEXUS/actions/runs/49707561185) completed with conclusion **SUCCESS** on commit `40a4e58f2a89527762fcc1969f3560e4056b8288`. All workflow steps passed, including Kotlin unit tests, Debug APK builds for 4 KiB and 16 KiB native cores, package verification, and `NativeVmStartupTimeoutTest` on the Android API 35 emulator. The focused native VM startup timeout regression is therefore **CI-VERIFIED**. This does not verify physical-device behavior, real game boot, sustained performance, or release readiness.
 
 **Next:** proceed to Android lifecycle validation (surface destruction/recreation, pause/resume, repeated launch/exit, save/load, controller and audio behavior), then test an actual legally supplied PS2 game/BIOS on physical ARM64 hardware. Keep those results separate from emulator CI evidence.
+
+
+## CI follow-up — 2026-12-16 (run #83)
+
+Android Build Validation [run #83](https://github.com/joparoxxx/NEXUS/actions/runs/49715841335) completed successfully on commit `1166852854b6fc54e2cd850ce4f1c6be84aab96c`. The workflow's Android API 35 emulator step invoked `connectedDebugAndroidTest` with the configured classes `NativeVmStartupTimeoutTest`, `EeFpuDivRoundingInstrumentedTest`, `EmulatorDataStorageInstrumentedTest`, and `StorageSelectionInstrumentedTest`; the task returned `BUILD SUCCESSFUL`. The job log does not surface per-test result lines, so the evidence is the successful instrumentation task/runner exit, not a separately audited test-result report. It does not cover physical ARM64 hardware, actual PS2 game boot, controller/audio hot-plug, or sustained gameplay.
+
+## Follow-up static review — product/security boundaries
+
+A targeted read of the current branch's Android manifest, Gradle dependencies, and settings screen confirms several items still require explicit policy and runtime review:
+
+- The manifest requests `INTERNET`, `ACCESS_NETWORK_STATE`, and `com.android.vending.BILLING`; it removes inherited microphone and Bluetooth permissions. Billing remains a declared dependency and the settings UI still exposes Pro purchase/restore flows. Do not treat core emulation as paywalled or optional until the actual product-gate matrix and purchase identity have been reviewed.
+- Firebase Analytics, Firestore and Auth, WebRTC, Play Billing, and an optional Discord SDK are declared in the app build. The presence of dependencies alone does not prove which events/data are transmitted or whether each integration is disabled/offline-safe. Trace initialization and call sites, then document collected data, destinations, consent, retention, and opt-out behavior.
+- The manifest contains exported launcher/deep-link entry points and conditionally enabled Discord OAuth activities. Validate the merged Debug and Release manifests, intent filters, URI validation, and external-caller behavior. The FileProvider is explicitly non-exported with URI grants.
+- README states GPL-3.0-or-later and references `LICENSE`, `LICENSE.SGSR`, and third-party notices. A complete license/SBOM audit has not been performed; preserve upstream and vendored notices and verify all redistributed SDK/native binaries before release.
+
+These are audit observations, not confirmed vulnerabilities. No purchase, analytics, OAuth, or manifest behavior was changed in this documentation pass. Next implementation-independent gate is a call-site/data-flow inventory for Firebase, feedback upload, Discord, achievements, multiplayer/WebRTC and billing, followed by a release-variant merged-manifest check. Device-dependent validation remains separate.
