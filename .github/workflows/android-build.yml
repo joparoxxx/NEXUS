@@ -111,7 +111,32 @@ jobs:
         run: ./gradlew :app:verifyBundledPatches --no-daemon
 
       - name: Run Kotlin unit tests
-        run: ./gradlew :app:testDebugUnitTest --no-daemon --stacktrace
+        shell: bash
+        run: |
+          set -uo pipefail
+          for attempt in 1 2 3; do
+            log_file="$(mktemp)"
+            set +e
+            ./gradlew :app:testDebugUnitTest --no-daemon --stacktrace 2>&1 | tee "$log_file"
+            gradle_status=${PIPESTATUS[0]}
+            set -e
+
+            if [ "$gradle_status" -eq 0 ]; then
+              rm -f "$log_file"
+              exit 0
+            fi
+
+            if grep -Eqi 'HTTP 429|status code 429|Too Many Requests' "$log_file" && [ "$attempt" -lt 3 ]; then
+              echo "Maven Central rate limit detected; retrying unit tests (attempt $((attempt + 1))/3) after backoff."
+              rm -f "$log_file"
+              sleep $((attempt * 30))
+              continue
+            fi
+
+            echo "Unit tests failed for a reason other than a retryable Maven Central 429, or all retries were exhausted."
+            rm -f "$log_file"
+            exit "$gradle_status"
+          done
 
       - name: Build Android debug APK (4 KiB + 16 KiB cores)
         run: ./gradlew :app:assembleDebug --no-daemon --stacktrace
