@@ -1,6 +1,6 @@
 # NEXUS Technical Audit
 
-**Audit date:** 2026-12-15
+**Audit date:** 2026-12-16
 **Repository:** `joparoxxx/NEXUS`  
 **Branch / commit:** `chore/copilot-nexus-skill-system` / audit updates span `957361b` through the native-oracle commit `1139f28`
 **Overall status:** IN PROGRESS — static first-party audit; native/device validation remains outstanding
@@ -65,7 +65,7 @@ No P0 issue was confirmed in this static pass. This does not establish that the 
 
 ## Next recommended work
 
-1. **P1:** Execute the native VM startup timeout cleanup regression in a debug native build.
+1. **P1:** Build the Debug diagnostic core with `-Pemucorex.tfxPreparationDiagnostics=true`, then invoke the exported `EmuCoreXRunTFXPreparationRuntimeTests` entrypoint through a native oracle runner and retain its output. `app/build.gradle.kts` does not declare a Gradle task named `gs-job-runtime`, so do not treat that name as a verified command.
 2. **P1:** Run the corrected Gradle bootstrap and Kotlin tests in a JDK 21 + Android SDK/NDK environment; run the committed CI workflow on this branch and resolve the first reproducible failure.
 3. **P1:** Add or document a safe emulator/device validation lane for surface lifecycle, pause/resume, save/load, controllers, audio and actual game boot. Use only legally obtained user-provided BIOS/game data.
 4. **P2:** Run and retain the local arcade containment unit tests in the regular Kotlin test suite.
