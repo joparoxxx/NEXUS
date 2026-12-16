@@ -157,3 +157,10 @@ Android Build Validation [run #83](https://github.com/joparoxxx/NEXUS/actions/ru
 ## Audit follow-up — integration data-flow inventory
 
 A first-party source inventory is now recorded in [REPOSITORY_AUDIT.md](REPOSITORY_AUDIT.md): feedback uploads, Firestore cloud profiles, Discord OAuth token storage, multiplayer signaling, RetroAchievements account progress, and Play Billing/Pro gates. The review identified concrete data categories and remaining verification work (backend rules, payload redaction/consent, OAuth protections, signaling retention/IP exposure, credential/cache clearing, product-ID validity, and exported-component validation). This is **IN PROGRESS**, not a completed privacy/security clearance. No product gates or network integrations were changed without a verified policy decision.
+
+
+## CI and privacy follow-up — 2026-12-16 (run #88)
+
+Android Build Validation [run #88](https://github.com/joparoxxx/NEXUS/actions/runs/49721209493) passed on commit `038f7734b5bd7972db6ac4bd8fd37420c4d8150c`. The complete job passed Kotlin unit tests, 4 KiB/16 KiB Debug APK builds and packaging checks, plus the configured Android emulator integration smoke-test step. Maven Central HTTP 429 retry handling is now CI-verified.
+
+The next privacy/product gate is no longer just a generic inventory: source review found that the feedback screen always submits with `includeDiagnostics = true`, without a diagnostics opt-in or an in-screen field disclosure. Add a default-off diagnostics consent control and disclose user-selected attachment/message uploads before treating feedback submission as release-ready. Also review the complete cloud settings export allowlist and obtain the deployed Firebase Firestore rules; repository absence of a rules file does not establish the deployed policy. See the detailed findings in [REPOSITORY_AUDIT.md](REPOSITORY_AUDIT.md). Device-only lifecycle and real-game validation remain **NOT VERIFIED**.
