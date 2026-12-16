@@ -2115,6 +2115,9 @@
     <string name="feedback_tip_title">Tips for better feedback</string>
     <string name="feedback_tip_body">Add short steps to reproduce the problem and attach screenshots, video, logs, saves, or other useful files.</string>
     <string name="feedback_remove_attachment">Remove attachment</string>
+    <string name="feedback_upload_disclosure">When you send feedback, your message, selected game details, and any files you attach are uploaded to the NEXUS feedback service. Attachments may contain personal information; review them before sending.</string>
+    <string name="feedback_diagnostics_title">Share optional diagnostics</string>
+    <string name="feedback_diagnostics_description">Off by default. If enabled, the report also includes app/core versions, Android version, device model, hardware/SoC, supported CPU ABIs, locale, and your Firebase account UID if signed in.</string>
     <string name="feedback_send">Send feedback</string>
     <string name="feedback_queueing">Preparing…</string>
     <string name="feedback_queued">Feedback queued. It will be sent automatically when a network is available.</string>
