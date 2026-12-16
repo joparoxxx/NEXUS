@@ -56,6 +56,8 @@ public:
 #if defined(EMUCOREX_ENABLE_NATIVE_SELF_TESTS)
 	bool RunVmStartupTimeoutCleanupTest();
 #endif
+	bool CleanupTimedOutVmStartup(std::unique_lock<std::mutex>& runtime_lock,
+		std::unique_lock<std::mutex>& disc_access_lock);
 #if defined(EMUCOREX_ENABLE_TFX_PREPARATION)
 	bool CheckTFXPreparationReadiness();
 	bool StartTFXPreparation();
