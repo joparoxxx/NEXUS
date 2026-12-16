@@ -881,6 +881,16 @@ int FileSystem::OpenFDFileContent(const char* filename)
 }
 
 extern "C" JNIEXPORT void JNICALL Java_com_sbro_emucorex_core_NativeApp_initialize(JNIEnv* env, jclass clazz, jstring path, jint api_ver) { emucorex::android::ConfigureNativeAppCallbacks(env, clazz); AndroidRuntime::Instance().Initialize(JStringToString(env, path), api_ver); }
+#if defined(EMUCOREX_ENABLE_NATIVE_SELF_TESTS)
+extern "C" JNIEXPORT jboolean JNICALL
+Java_com_sbro_emucorex_core_NativeApp_runVmStartupTimeoutCleanupSelfTest(
+	JNIEnv* env, jclass, jstring data_root, jint api_ver)
+{
+	auto& runtime = AndroidRuntime::Instance();
+	runtime.Initialize(JStringToString(env, data_root), api_ver);
+	return runtime.RunVmStartupTimeoutCleanupTest() ? JNI_TRUE : JNI_FALSE;
+}
+#endif
 extern "C" JNIEXPORT void JNICALL Java_com_sbro_emucorex_core_NativeApp_reloadDataRoot(JNIEnv* env, jclass, jstring path) { AndroidRuntime::Instance().ReloadDataRoot(JStringToString(env, path)); }
 extern "C" JNIEXPORT void JNICALL Java_com_sbro_emucorex_core_NativeApp_setSystemCaBundlePath(JNIEnv* env, jclass, jstring path) { HTTPDownloaderCurl::SetCABundlePath(JStringToString(env, path)); }
 extern "C" JNIEXPORT jstring JNICALL Java_com_sbro_emucorex_core_NativeApp_getGameTitle(JNIEnv* env, jclass, jstring path) { return StringToJString(env, AndroidRuntime::Instance().GetGameTitle(JStringToString(env, path))); }
