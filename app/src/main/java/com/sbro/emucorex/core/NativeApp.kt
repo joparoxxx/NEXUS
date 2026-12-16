@@ -69,6 +69,8 @@ object NativeApp {
     }
 
     @JvmStatic external fun initialize(path: String, apiVer: Int)
+    /** Debug-only native regression hook; runs without BIOS or game assets. */
+    @JvmStatic external fun runVmStartupTimeoutCleanupSelfTest(dataRoot: String, apiVer: Int): Boolean
 
     @JvmStatic external fun convertTexture(source: String, destination: String, block: Int): String?
     @JvmStatic external fun validateOptimizedTexture(path: String, block: Int): Boolean
