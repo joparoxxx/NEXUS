@@ -41,11 +41,11 @@ NEXUS is an independently maintained Android PlayStation 2 emulation platform bu
 - **Persistence:** Audit existing DataStore, Room/database schemas, save-state paths and memory-card handling before migration.
 - **Integrations:** Inventory Firebase, Play services, Discord, multiplayer and achievement integrations. Remove or replace only after their purpose, data flows and licensing are understood.
 
-## Current execution status — 2026-12-15
+## Current execution status — 2026-12-16
 
 | Workstream | Status | Evidence / remaining work |
 |---|---|---|
-| Phase 0 — project foundation | IN PROGRESS | Feature branch selected; build pins and dual page-size packaging exist. Wrapper/JDK/branch-trigger issues were corrected in this branch; full CI is not yet verified. |
+| Phase 0 — project foundation | IN PROGRESS | Feature branch selected; build pins and dual page-size packaging exist. Wrapper/JDK/branch-trigger issues were corrected; Android Build Validation #69 passed on `fix/native-vm-timeout-regression` (`e4236bb8ac64aed2da8d77942a6842a8aab81371`), including Kotlin unit tests, universal debug APK build, and 4 KiB/16 KiB native-library packaging checks. |
 | Phase 1 — technical audit | IN PROGRESS | Static audit recorded in [REPOSITORY_AUDIT.md](REPOSITORY_AUDIT.md). Native-core, data-flow/license, and device audits remain open. |
 | Emulator lifecycle and native integration | IN PROGRESS | JNI bridge and focused lifecycle tests exist; full native/runtime and game-boot validation is outstanding. |
 | Graphics, save/input/audio, UI | IN PROGRESS | Real implementations and tests exist; device compatibility, accessibility, and long-session behavior are not verified. |
@@ -56,7 +56,7 @@ NEXUS is an independently maintained Android PlayStation 2 emulation platform bu
 
 | Priority | Task | Status | Implementation / evidence | Next acceptance gate |
 |---|---|---|---|---|
-| P1 | Make documented Gradle bootstrap match repository requirements | IMPLEMENTED | `gradlew` is executable; README and CI use JDK 21, matching `gradle/gradle-daemon-jvm.properties`; CI push includes `chore/**`. | Run Kotlin tests and the CI workflow with JDK 21 and Android SDK/NDK. |
+| P1 | Make documented Gradle bootstrap match repository requirements | IMPLEMENTED | `gradlew` is executable; README and CI use JDK 21, matching `gradle/gradle-daemon-jvm.properties`; CI push includes `chore/**`. | CI verified in run #69: Kotlin unit tests and universal debug APK packaging with both 4 KiB and 16 KiB native cores passed. |
 | P1 | Cancel and clean up native VM startup timeout | IN PROGRESS | The timeout and native oracle now share `CleanupTimedOutVmStartup()`; the oracle exercises lock release, shutdown, and worker joining. The test has not yet been executed. | Build the Debug diagnostic core with `-Pemucorex.tfxPreparationDiagnostics=true`, invoke `EmuCoreXRunTFXPreparationRuntimeTests` through a native oracle runner, and retain passing output. No `gs-job-runtime` Gradle task is declared. |
 | P1 | Verify core lifecycle and actual game boot on Android | BLOCKED | Static bridge and test inventory recorded; local environment has no configured Android SDK and no device run was available. | Run surface loss/recreation, pause/resume, repeated launch/exit, save/load and game-boot checks on supported hardware. |
 | P1 | Add CI coverage for instrumentation/native runtime behavior | NOT STARTED | Current workflow only runs unit tests and APK packaging/library checks; instrumentation tests are not invoked. | Provide a deterministic, legally safe emulator/device lane and keep hardware-only checks distinct. |
