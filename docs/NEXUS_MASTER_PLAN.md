@@ -140,3 +140,10 @@ A feature is complete only when:
 Android Build Validation [run #79](https://github.com/joparoxxx/NEXUS/actions/runs/49707561185) passed on `fix/native-vm-timeout-regression` at `40a4e58f2a89527762fcc1969f3560e4056b8288`. Verified in that run: Kotlin unit tests; Debug APK builds with both 4 KiB and 16 KiB native cores; packaged-library checks; and the focused `NativeVmStartupTimeoutTest` executed on an Android API 35 emulator. The native VM startup timeout cleanup task and its dedicated emulator regression test are now **VERIFIED in CI**.
 
 This is not a physical-device or gameplay pass. Next roadmap gate: validate Android lifecycle behavior (surface loss/recreation, pause/resume, repeated launch/exit, save/load, controller and audio paths), followed by actual PS2 game boot on ARM64 hardware with user-supplied BIOS/game data. Performance baseline and release readiness remain open.
+
+
+## Android device lifecycle validation — next gate
+
+The native startup-timeout regression passed Android API 35 emulator CI in run #79. The next gate is real game-session lifecycle validation on an ARM64 Android device. Existing opt-in instrumentation tests already cover renderer pause/resume and repeated launch/shutdown (`RendererLifecycleDeviceTest`), surface detach/reattach and preservation of user pause intent (`SurfaceRecoveryDeviceTest`), and menu pause/resume plus existing save-state integrity and rendered-surface checks (`MenuResumeDeviceTest`). These tests require user-supplied, legally obtained game/BIOS/save-state fixtures and must not be marked passed merely because they compile or are skipped.
+
+See [ANDROID_DEVICE_VALIDATION.md](ANDROID_DEVICE_VALIDATION.md) for fixture staging, exact test commands, cleanup, and acceptance criteria. Until the tests are run on physical ARM64 hardware, Android gameplay lifecycle remains **NOT VERIFIED**.
