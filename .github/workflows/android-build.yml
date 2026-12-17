@@ -119,6 +119,9 @@ jobs:
       - name: Run Kotlin unit tests
         run: ./gradlew :app:testDebugUnitTest --no-daemon --stacktrace
 
+      - name: Compile Android instrumentation tests
+        run: ./gradlew :app:compileDebugAndroidTestKotlin --no-daemon --stacktrace
+
       - name: Build Android debug APK (4 KiB + 16 KiB cores)
         run: ./gradlew :app:assembleDebug --no-daemon --stacktrace
 
