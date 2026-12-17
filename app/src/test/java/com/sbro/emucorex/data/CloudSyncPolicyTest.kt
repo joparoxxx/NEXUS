@@ -18,6 +18,27 @@ import org.robolectric.annotation.Config
 class CloudSyncPolicyTest {
 
     @Test
+    fun `cloud profile allowlist excludes local paths and network configuration`() {
+        val excludedKeys = setOf(
+            "biosPath",
+            "gamePath",
+            "gamePaths",
+            "emulatorDataPath",
+            "dev9EthernetEnabled",
+            "dev9InterceptDhcp",
+            "dev9Dns1Mode",
+            "dev9Dns1",
+            "dev9Dns2Mode",
+            "dev9Dns2",
+            "dev9LocalLinkMode"
+        )
+
+        assertTrue(AppPreferences.EMULATOR_CLOUD_KEYS.contains("renderer"))
+        assertTrue(AppPreferences.EMULATOR_CLOUD_KEYS.contains("audioBackend"))
+        assertTrue(excludedKeys.intersect(AppPreferences.EMULATOR_CLOUD_KEYS).isEmpty())
+    }
+
+    @Test
     fun `backoff doubles from one minute and caps at sixty`() {
         assertEquals(0L, PlayTimeFlushBackoff.delayMs(0))
         assertEquals(60_000L, PlayTimeFlushBackoff.delayMs(1))
