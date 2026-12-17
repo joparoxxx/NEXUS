@@ -49,8 +49,9 @@ See [FOUNDATION_AUDIT.md](FOUNDATION_AUDIT.md) for the 2026-12-17 static review,
 - [x] Preserve the upstream baseline on `main`.
 - [x] Establish `develop` and feature/fix branch policy.
 - [x] Add Android CI for patch verification, Kotlin unit tests, debug APK build, and 4 KiB/16 KiB library checks.
-- [x] Validate a successful CI build on the Android validation branch.
+- [x] Validate successful Android CI, including native VM startup-gate regression tests and Room migration instrumentation-test compilation (run #111).
 - [ ] Complete native/JNI, persistence, privacy, and third-party license audits.
+- [ ] Execute Room migration and save-state interrupted-write instrumentation tests on a device/emulator; CI unit tests now cover atomic file-write failure and collision behavior.
 - [ ] Audit inherited Play Billing and Pro feature gates; remove upstream-only purchase dependencies or redesign them as clearly optional community support.
 
 ### Phase 1 — Product identity and design system
