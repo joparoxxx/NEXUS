@@ -190,3 +190,51 @@ jobs:
           script: >-
             ./gradlew :app:connectedDebugAndroidTest --no-daemon --stacktrace
             -Pandroid.testInstrumentationRunnerArguments.class=com.sbro.emucorex.core.NativeVmStartupTimeoutTest,com.sbro.emucorex.core.EeFpuDivRoundingInstrumentedTest,com.sbro.emucorex.core.EmulatorDataStorageInstrumentedTest,com.sbro.emucorex.core.StorageSelectionInstrumentedTest
+
+      - name: Summarize Android instrumentation results
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import sys
+          import xml.etree.ElementTree as ET
+
+          result_dir = Path("app/build/outputs/androidTest-results/connected")
+          reports = sorted(result_dir.rglob("TEST-*.xml")) if result_dir.exists() else []
+          if not reports:
+              raise SystemExit(f"No Android instrumentation XML reports found under {result_dir}")
+
+          totals = {"tests": 0, "failures": 0, "errors": 0, "skipped": 0}
+          for report in reports:
+              root = ET.parse(report).getroot()
+              for key in totals:
+                  totals[key] += int(root.attrib.get(key, "0"))
+              print(
+                  f"{report}: tests={root.attrib.get('tests', '0')} "
+                  f"failures={root.attrib.get('failures', '0')} "
+                  f"errors={root.attrib.get('errors', '0')} "
+                  f"skipped={root.attrib.get('skipped', '0')}"
+              )
+
+          print(
+              "INSTRUMENTATION SUMMARY "
+              + " ".join(f"{key}={value}" for key, value in totals.items())
+          )
+          if totals["tests"] == 0:
+              raise SystemExit("Instrumentation runner produced zero executed tests.")
+          if totals["failures"] or totals["errors"]:
+              raise SystemExit("Android instrumentation tests reported failures or errors.")
+          PY
+
+      - name: Upload Android instrumentation reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nexus-android-instrumentation-results
+          path: |
+            app/build/outputs/androidTest-results/connected/**/*.xml
+            app/build/reports/androidTests/connected/**
+          if-no-files-found: warn
+          retention-days: 14
