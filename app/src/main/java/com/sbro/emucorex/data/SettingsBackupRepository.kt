@@ -16,6 +16,8 @@ import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
 import kotlinx.coroutines.flow.first
 
+private const val MAX_RESTORED_SAVE_STATE_BYTES = 1_073_741_824L
+
 class SettingsBackupRepository(
     private val context: Context,
     private val preferences: AppPreferences,
@@ -135,8 +137,12 @@ class SettingsBackupRepository(
                             require(target.parentFile == root) {
                                 "Invalid save-state backup path"
                             }
-                            root.mkdirs()
-                            target.outputStream().use { output -> zip.copyTo(output) }
+                            writeFileAtomically(
+                                input = zip,
+                                target = target,
+                                maxBytes = MAX_RESTORED_SAVE_STATE_BYTES,
+                                replaceExisting = true
+                            )
                         } else if (entry.name.startsWith("cheat-files/") && !entry.isDirectory) {
                             val relative = entry.name.removePrefix("cheat-files/")
                             require(relative == File(relative).name && isCheatFile(File(relative))) {
