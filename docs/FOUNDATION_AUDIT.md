@@ -6,16 +6,16 @@
 
 ## Executive result
 
-**Phase 0 remains IN PROGRESS.** The repository identity and build foundation are present, and the Android CI toolchain mismatch found during this review has been corrected. The CI run triggered by that correction is still the acceptance gate for Kotlin tests and APK packaging. Product-policy, security-validation, native-runtime, and exhaustive license tasks remain open; they are not being marked complete based on static inspection alone.
+**Phase 0 remains IN PROGRESS.** The Android CI acceptance gate now passes on run #102, including Kotlin unit tests and debug APK packaging for both native page-size variants. Product-policy, security-validation, native-runtime, device, and exhaustive license tasks remain open; they are not being marked complete based on static inspection alone.
 
 ## Build and CI
 
 - The Gradle daemon JVM pin is Java 21 (`gradle/gradle-daemon-jvm.properties`).
-- The Android workflow on this branch was using JDK 17, which did not match the repository's JDK 21 requirement.
-- Corrected `.github/workflows/android-build.yml` to install Temurin JDK 21.
-- Push of commit `dc5f520aad700436127055d546be7a79af099c38` triggered Android Build Validation run #100.
-- In run #100, JDK 21 setup, Android SDK setup, Android build package installation, Rust Android target installation, and bundled PCSX2 patch verification completed successfully at the time of review. Kotlin unit tests were still running; APK/native packaging and 4 KiB/16 KiB library checks had not yet run.
-- CI remains the authoritative build acceptance check. Do not mark the build verified until the workflow concludes successfully.
+- Corrected `.github/workflows/android-build.yml` from JDK 17 to Temurin JDK 21 to match the repository's toolchain requirement.
+- Run #100 was cancelled after later commits superseded its branch head; it is not counted as a passing run.
+- Android Build Validation run #102 completed successfully: JDK 21 setup, Android SDK/build packages, Rust Android target, bundled PCSX2 patch verification, Kotlin unit tests, debug APK build for 4 KiB and 16 KiB native cores, package verification of both native libraries, and APK artifact upload all passed.
+- [Run #102](https://github.com/joparoxxx/NEXUS/actions/runs/50070715475) is the verified CI evidence for this audit.
+- This is a debug build acceptance result, not a release-signing, Play Console, or on-device gameplay validation.
 
 ## Persistence and user data
 
@@ -60,8 +60,10 @@ Open security/privacy gates:
 ## Native/JNI boundary
 
 - The app retains the existing PCSX2-derived native core and JNI boundary as required by the product architecture.
-- The VM startup timeout cleanup change and a deterministic native regression oracle are present in the repository history.
-- The native oracle has not yet been built and executed in this review environment. A successful Kotlin test run does not substitute for the native runtime check.
+- `AndroidRuntime::StartVm()` waits up to 45 seconds for the upstream startup callback. On timeout it returns failure while the VM worker remains owned by the runtime; `Shutdown()` marks a pending startup failed, requests stop, and joins the worker. This path still needs a deterministic regression test for timeout, late startup callback, and cleanup ordering.
+- The current native self-test entry point in `AndroidRuntime` exercises shader-preparation lifecycle behavior; it is not evidence that the VM startup-timeout regression was executed.
+- `OracleProcessGuardTests.h` tests the oracle process guard's exit, timeout, memory, descriptor, and signal behavior; it is not the VM startup-timeout test.
+- The default Android CI run does not build and execute the debug-only native oracle. Native test configuration and execution therefore remain a separate gate.
 - Full native-core source review and real Android game boot remain separate acceptance gates.
 
 ## License and provenance inventory
@@ -79,13 +81,13 @@ Before release:
 | Gate | Current result |
 |---|---|
 | Repository identity, branch policy, app ID, README and CI foundation | Implemented |
-| JDK/Gradle alignment | Corrected in CI workflow; run #100 pending |
-| Kotlin tests and dual page-size debug APK packaging | Pending run #100 |
-| Native VM timeout cleanup oracle | Implemented; native execution pending |
+| JDK/Gradle alignment | Corrected and verified by run #102 |
+| Kotlin tests and dual page-size debug APK packaging | Passed in run #102 |
+| Native VM startup-timeout regression test | Not yet implemented/executed as a dedicated test |
 | JNI/native lifecycle and Android game-boot validation | Pending device/native lane |
 | Persistence migration and interrupted-write validation | Static implementation present; device validation pending |
 | Privacy/data-flow and exported-component review | Static findings recorded; policy and runtime checks pending |
 | Play Billing/Pro product mapping and free/offline policy | Unresolved |
 | Complete third-party license/provenance inventory | Unresolved |
 
-**Exit rule:** Do not close Phase 0 until the build workflow passes, the native regression oracle is executed, product/privacy decisions are documented, the license inventory is complete, and device-dependent validation has an explicit verified result or a separately approved tracked hardware gate.
+**Exit rule:** Do not close Phase 0 until the build workflow passes, the VM startup-timeout regression is deterministically tested, product/privacy decisions are documented, the license inventory is complete, and device-dependent validation has an explicit verified result or a separately approved tracked hardware gate.
