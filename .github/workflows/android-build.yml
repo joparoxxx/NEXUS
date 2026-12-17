@@ -108,6 +108,14 @@ jobs:
       - name: Verify bundled PCSX2 patches
         run: ./gradlew :app:verifyBundledPatches --no-daemon
 
+      - name: Run native VM startup gate regression tests
+        run: |
+          c++ -std=c++20 -Wall -Wextra -Werror -pthread \
+            -I app/src/main/cpp/ARM_ANDROID/include \
+            app/src/main/cpp/ARM_ANDROID/tests/vm_startup_gate_test.cpp \
+            -o /tmp/vm_startup_gate_test
+          /tmp/vm_startup_gate_test
+
       - name: Run Kotlin unit tests
         run: ./gradlew :app:testDebugUnitTest --no-daemon --stacktrace
 
