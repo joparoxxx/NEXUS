@@ -406,7 +406,7 @@ class AppPreferences(private val context: Context) {
          * Portable emulator/core settings that are safe to keep in a Firestore profile.
          *
          * Deliberately excludes library paths, BIOS/game locations, memory-card paths,
-         * custom GPU-driver paths, networking identities/room codes, locale and manager UI.
+         * custom GPU-driver paths, network configuration/identities/room codes, locale and manager UI.
          */
         internal val EMULATOR_CLOUD_KEYS = setOf(
             "performanceProfile", "fpuCorrectAddSub", "renderer", "mediatekAngleOpenGl", "upscaleMultiplier",
@@ -452,8 +452,7 @@ class AppPreferences(private val context: Context) {
             "roundSprite", "bilinearUpscale", "textureOffsetX", "textureOffsetY", "alignSprite",
             "mergeSprite", "forceEvenSpritePosition", "nativePaletteDraw", "enableAutoGamepad",
             "preferExternalGamepadPlayerOne",
-            "hideOverlayOnGamepad", "gamepadBindings", "dev9EthernetEnabled", "dev9InterceptDhcp",
-            "dev9Dns1Mode", "dev9Dns1", "dev9Dns2Mode", "dev9Dns2", "dev9LocalLinkMode",
+            "hideOverlayOnGamepad", "gamepadBindings",
             "frameLimitEnabled", "vSyncEnabled", "fastForwardSpeed", "targetFps", "ntscFramerate",
             "palFramerate", "autoSaveEnabled", "autoSaveIntervalMinutes", "overlayLayoutVersion",
             "dpadOffset", "lstickOffset", "rstickOffset", "actionOffset", "lbtnOffset",
