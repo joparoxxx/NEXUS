@@ -44,6 +44,8 @@ NEXUS is an independently maintained Android PlayStation 2 emulation platform bu
 ## Roadmap
 
 ### Phase 0 — Repository and build foundation
+
+See [FOUNDATION_AUDIT.md](FOUNDATION_AUDIT.md) for the 2026-12-17 static review, exact open gates, and evidence. Phase 0 remains open until its exit criteria are met; a successful compile alone does not close the native, privacy, billing, license, or device checks.
 - [x] Preserve the upstream baseline on `main`.
 - [x] Establish `develop` and feature/fix branch policy.
 - [x] Add Android CI for patch verification, Kotlin unit tests, debug APK build, and 4 KiB/16 KiB library checks.
