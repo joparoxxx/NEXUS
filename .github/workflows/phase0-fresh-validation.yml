@@ -1,17 +1,6 @@
 name: NEXUS Phase 0 Fresh Validation
 
 on:
-  push:
-    branches:
-      - "feature/nexus-premium-foundation"
-    paths:
-      - ".github/workflows/phase0-fresh-validation.yml"
-      - "app/**"
-      - "native-ui/**"
-      - "gradle/**"
-      - "*.gradle.kts"
-      - "gradlew"
-      - "gradle.properties"
   workflow_dispatch:
 
 permissions:
