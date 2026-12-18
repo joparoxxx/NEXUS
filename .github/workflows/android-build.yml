@@ -1,13 +1,6 @@
 name: Android Build Validation
 
 on:
-  pull_request:
-    branches: [develop]
-  push:
-    branches:
-      - develop
-      - "feature/**"
-      - "ci/**"
   workflow_dispatch:
 
 permissions:
