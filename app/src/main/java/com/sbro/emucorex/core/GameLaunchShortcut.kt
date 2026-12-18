@@ -32,7 +32,7 @@ object GameLaunchShortcut {
     const val EXTRA_VU0_FAMILY_MASK = "com.sbro.emucorex.extra.VU0_FAMILY_MASK"
     const val EXTRA_VU1_FAMILY_MASK = "com.sbro.emucorex.extra.VU1_FAMILY_MASK"
 
-    private const val SCHEME = "emucorex"
+    private val SCHEMES = setOf("emucorex", "nexus")
     private const val HOST = "launch"
 
     data class LaunchRequest(
@@ -90,22 +90,22 @@ object GameLaunchShortcut {
         val data = intent.data
         val gamePathFromData = when {
             data == null -> null
-            data.scheme == SCHEME && data.host == HOST -> data.getQueryParameter("gamePath")
+            isLaunchUri(data) -> data?.getQueryParameter("gamePath")
             data.scheme == "content" || data.scheme == "file" -> data.toString()
             else -> null
         }
         val gamePath = intent.getStringExtra(EXTRA_GAME_PATH) ?: gamePathFromData
         val saveSlot = when {
             intent.hasExtra(EXTRA_SAVE_SLOT) -> normalizeSaveSlot(intent.getIntExtra(EXTRA_SAVE_SLOT, -1))
-            data?.scheme == SCHEME && data.host == HOST -> normalizeSaveSlot(data.getQueryParameter("saveSlot")?.toIntOrNull())
+            isLaunchUri(data) -> normalizeSaveSlot(data?.getQueryParameter("saveSlot")?.toIntOrNull())
             else -> null
         }
         val bootBios = intent.getBooleanExtra(EXTRA_BOOT_BIOS, false) ||
-            (data?.scheme == SCHEME && data.host == HOST && data.getQueryParameter("bootBios") == "true")
+            (isLaunchUri(data) && data?.getQueryParameter("bootBios") == "true")
         val bootSmokeProbe = BuildConfig.DEBUG && (intent.getBooleanExtra(EXTRA_BOOT_SMOKE_PROBE, false) ||
-            (data?.scheme == SCHEME && data.host == HOST && data.getQueryParameter("bootSmoke") == "true"))
+            (isLaunchUri(data) && data?.getQueryParameter("bootSmoke") == "true"))
         val autotestMode = BuildConfig.DEBUG && (intent.getBooleanExtra(EXTRA_AUTOTEST_MODE, false) ||
-            (data?.scheme == SCHEME && data.host == HOST && data.getQueryParameter("autotest") == "true"))
+            (isLaunchUri(data) && data?.getQueryParameter("autotest") == "true"))
         if (gamePath.isNullOrBlank() && !bootBios) return null
         return LaunchRequest(
             gamePath = gamePath,
@@ -161,19 +161,22 @@ object GameLaunchShortcut {
         intent.removeExtra(EXTRA_GS_DUMP_FRAMES)
         intent.removeExtra(EXTRA_GS_DUMP_DELAY_MS)
         val data = intent.data
-        if ((data?.scheme == SCHEME && data.host == HOST) ||
+        if ((isLaunchUri(data)) ||
             data?.scheme == "content" || data?.scheme == "file") {
             intent.data = null
         }
     }
+
+    private fun isLaunchUri(data: Uri?): Boolean =
+        data != null && data.scheme in SCHEMES && data.host == HOST
 
     private fun optionalIntExtra(intent: Intent, key: String): Int? {
         return if (intent.hasExtra(key)) intent.getIntExtra(key, Int.MIN_VALUE) else null
     }
 
     private fun optionalIntQuery(data: Uri?, key: String): Int? {
-        if (data?.scheme != SCHEME || data.host != HOST) return null
-        return data.getQueryParameter(key)?.toIntOrNull()
+        if (!isLaunchUri(data)) return null
+        return data?.getQueryParameter(key)?.toIntOrNull()
     }
 
     private fun debugFamilyMask(intent: Intent, key: String): Int? =
@@ -184,8 +187,8 @@ object GameLaunchShortcut {
     }
 
     private fun optionalBooleanQuery(data: Uri?, key: String): Boolean? {
-        if (data?.scheme != SCHEME || data.host != HOST) return null
-        return when (data.getQueryParameter(key)?.lowercase()) {
+        if (!isLaunchUri(data)) return null
+        return when (data?.getQueryParameter(key)?.lowercase()) {
             "true", "1", "yes", "on" -> true
             "false", "0", "no", "off" -> false
             else -> null

@@ -347,24 +347,20 @@ class SaveStateRepository(private val context: Context) {
                         failed++
                         return@forEach
                     }
-                    val temporary = File(target.parentFile, ".${target.name}.${UUID.randomUUID()}.importing")
                     val success = runCatching {
-                        target.parentFile?.mkdirs()
                         val input = candidate.sourceEntryName?.let { entryName ->
                             zip.getEntry(entryName)?.let(zip::getInputStream)
                         } ?: stagedFile.inputStream()
                         requireNotNull(input) { "Save-state entry disappeared" }.use { source ->
-                            temporary.outputStream().use { output ->
-                                source.copyBoundedTo(output, MAX_IMPORT_FILE_BYTES)
-                            }
+                            writeFileAtomically(
+                                input = source,
+                                target = target,
+                                maxBytes = MAX_IMPORT_FILE_BYTES,
+                                replaceExisting = false
+                            )
                         }
-                        check(!target.exists()) { "Target slot is no longer empty" }
-                        check(temporary.renameTo(target)) { "Unable to finalize imported save state" }
                     }.isSuccess
-                    if (success) imported++ else {
-                        temporary.delete()
-                        failed++
-                    }
+                    if (success) imported++ else failed++
                 }
             }
         } finally {

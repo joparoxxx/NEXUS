@@ -3,6 +3,7 @@
 #include <jni.h>
 
 #include "emucorex/tfx_preparation_job.h"
+#include "emucorex/vm_startup_gate.h"
 
 #include <condition_variable>
 #include <future>
@@ -93,14 +94,6 @@ public:
 	void Log(const std::string& message) const;
 
 private:
-	enum class VmStartupState
-	{
-		Idle,
-		Pending,
-		Succeeded,
-		Failed
-	};
-
 	AndroidRuntime() = default;
 	~AndroidRuntime();
 
@@ -124,7 +117,6 @@ private:
 	std::unordered_map<uint64_t, std::shared_future<bool>> save_state_tickets_;
 	uint64_t next_save_state_ticket_ = 0;
 	mutable std::mutex mutex_;
-	std::condition_variable startup_cv_;
 	RuntimePaths paths_;
 	bool initialized_ = false;
 	bool settings_batch_ = false;
@@ -132,7 +124,7 @@ private:
 	bool paused_ = false;
 	bool surface_suspended_ = false;
 	uint64_t surface_generation_ = 0;
-	VmStartupState startup_state_ = VmStartupState::Idle;
+	VmStartupGate startup_gate_;
 	int api_version_ = 0;
 	void* native_window_ = nullptr;
 	int surface_width_ = 0;

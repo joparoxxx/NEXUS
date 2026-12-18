@@ -202,6 +202,10 @@ android {
             jniLibs.srcDir(file("build/generated/page-size-jni-libs"))
             discordSdkDirectory?.let(jniLibs::srcDir)
         }
+        getByName("androidTest") {
+            // Reuse the checked-in Room v1 schema to build a genuine legacy DB fixture.
+            assets.srcDir("schemas")
+        }
     }
     packaging {
         jniLibs {

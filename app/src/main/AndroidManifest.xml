@@ -88,6 +88,9 @@
         android:theme="@style/Theme.EmuCoreX"
         tools:ignore="UnusedAttribute">
         <meta-data
+            android:name="firebase_analytics_collection_enabled"
+            android:value="false" />
+        <meta-data
             android:name="google_analytics_adid_collection_enabled"
             android:value="false" />
         <meta-data
@@ -105,8 +108,12 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
+                <!-- Keep the legacy scheme for compatibility and add the NEXUS scheme for new links. -->
                 <data
                     android:scheme="emucorex"
+                    android:host="launch" />
+                <data
+                    android:scheme="nexus"
                     android:host="launch" />
             </intent-filter>
         </activity>

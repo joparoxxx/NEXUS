@@ -10,8 +10,9 @@ import java.util.concurrent.atomic.AtomicBoolean
 /**
  * Centralized, best-effort product analytics.
  *
- * Event methods intentionally accept only bounded technical values. Never add game titles,
- * serials, file paths, account identifiers, or other user-provided strings here.
+ * Collection is disabled by default. A future, explicit user-consent flow may enable it.
+ * Event methods accept only bounded technical values; never add game titles, serials,
+ * file paths, account identifiers, or other user-provided strings.
  */
 object AppAnalytics {
     private const val TAG = "AppAnalytics"
@@ -29,7 +30,7 @@ object AppAnalytics {
             analytics.setConsent(
                 mapOf(
                     FirebaseAnalytics.ConsentType.ANALYTICS_STORAGE to
-                        FirebaseAnalytics.ConsentStatus.GRANTED,
+                        FirebaseAnalytics.ConsentStatus.DENIED,
                     FirebaseAnalytics.ConsentType.AD_STORAGE to
                         FirebaseAnalytics.ConsentStatus.DENIED,
                     FirebaseAnalytics.ConsentType.AD_USER_DATA to
@@ -38,7 +39,7 @@ object AppAnalytics {
                         FirebaseAnalytics.ConsentStatus.DENIED
                 )
             )
-            analytics.setAnalyticsCollectionEnabled(true)
+            analytics.setAnalyticsCollectionEnabled(DEFAULT_ANALYTICS_COLLECTION_ENABLED)
             analytics.setUserProperty(
                 "build_type",
                 if (BuildConfig.DEBUG) "debug" else "release"
@@ -51,20 +52,32 @@ object AppAnalytics {
     }
 
     /**
-     * Minors (Play Age Signals) get analytics storage denied; ads consent is already denied.
-     * Crashlytics, Remote Config and billing are unaffected by Analytics consent.
+     * Call only from a future explicit consent UI after the user opts in/out.
+     * The app currently has no consent UI, so initialization remains disabled.
      */
-    fun applyAgeSignals(snapshot: AgeSignalsSnapshot) {
-        if (!snapshot.isMinor) return
+    fun setUserConsent(granted: Boolean) {
         val analytics = firebaseAnalytics ?: return
         runCatching {
             analytics.setConsent(
                 mapOf(
                     FirebaseAnalytics.ConsentType.ANALYTICS_STORAGE to
-                        FirebaseAnalytics.ConsentStatus.DENIED
+                        if (granted) FirebaseAnalytics.ConsentStatus.GRANTED
+                        else FirebaseAnalytics.ConsentStatus.DENIED
                 )
             )
-        }.onFailure { Log.w(TAG, "Failed to apply minor analytics consent", it) }
+            analytics.setAnalyticsCollectionEnabled(granted)
+        }.onFailure { error ->
+            Log.w(TAG, "Failed to apply analytics consent", error)
+        }
+    }
+
+    /**
+     * Minors (Play Age Signals) always have analytics storage denied.
+     * Crashlytics, Remote Config and billing are unaffected by Analytics consent.
+     */
+    fun applyAgeSignals(snapshot: AgeSignalsSnapshot) {
+        if (!snapshot.isMinor) return
+        setUserConsent(granted = false)
     }
 
     fun logOnboardingCompleted(performanceProfile: Int) {
@@ -163,6 +176,8 @@ object AppAnalytics {
 
     private fun Boolean.toAnalyticsLong(): Long = if (this) 1L else 0L
 }
+
+internal const val DEFAULT_ANALYTICS_COLLECTION_ENABLED = false
 
 internal object AnalyticsDimensions {
     private val launchTypes = setOf("game", "bios", "autotest", "smoke_test")
