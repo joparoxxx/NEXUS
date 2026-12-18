@@ -6,7 +6,7 @@
 
 ## Executive result
 
-**Phase 0 remains IN PROGRESS.** CI run #111 passed the native VM startup-gate tests, Kotlin unit tests, Android instrumentation-test compilation, and debug APK packaging for both native page-size variants. Atomic save-state writer coverage and the latest privacy/Billing/deep-link changes were committed after that run and still require a fresh successful CI result. Analytics now defaults off with consent denied; Billing is disabled pending NEXUS product verification; both NEXUS and legacy launch schemes are accepted with tests. Native runtime/device, server-side privacy retention, OAuth callback verification, and exhaustive license tasks remain open.
+**Phase 0 remains IN PROGRESS.** CI run #111 passed the native VM startup-gate tests, Kotlin unit tests, Android instrumentation-test compilation, and debug APK packaging for both native page-size variants. Atomic save-state writer coverage and the latest privacy/Billing/deep-link changes were committed after that run and still require a fresh successful CI result. Workflow run #117 remains queued against an older commit (`65f7e4b`), so it does not validate the current branch head. Analytics now defaults off with consent denied; Billing is disabled pending NEXUS product verification; both NEXUS and legacy launch schemes are accepted with tests. Native runtime/device, server-side privacy retention, OAuth callback verification, and exhaustive license tasks remain open.
 
 ## Build and CI
 
@@ -53,7 +53,7 @@ Open security/privacy gates:
 - Analytics collection now defaults to disabled and Analytics Storage is initially denied. No user-facing opt-in UI was located, so do not enable collection until disclosure and affirmative consent are implemented. See `PRIVACY_DATA_FLOW.md`.
 - Both `nexus://launch` and legacy `emucorex://launch` schemes are now parsed and regression-tested. Malformed/untrusted URI, content/file reference, and permission boundary testing remains a device/instrumentation gate.
 - Validate the exported Discord OAuth callback and its state/redirect checks with the real optional SDK configuration.
-- Document exact data fields, endpoints, retention, and opt-out behavior for Firebase, feedback, multiplayer/WebRTC, Discord, and RetroAchievements.
+- `PRIVACY_DATA_FLOW.md` now records source-observed fields, destinations, controls, and known local handling. Firebase Console retention, feedback-server retention/deletion, multiplayer worker logs/TTL, and provider-side retention remain unverified; do not publish a retention promise until owners confirm it.
 - Review merged release manifest, exported components, backup/data-extraction rules, and network security configuration.
 - Play Billing connection, product query, purchase and restore are now disabled by default until the inherited IDs `emucorex_pro`, `emucorex_pro_supporter`, and `emucorex_pro_patron` are verified in NEXUS's Play Console catalog and entitlement behavior is audited. Existing local Pro preference is not overwritten by this gate. Essential emulator functionality remains free and usable offline.
 
