@@ -123,10 +123,14 @@ class ProPurchaseManager private constructor(context: Context) : PurchasesUpdate
                 _state.value = _state.value.copy(isProUnlocked = unlocked)
             }
         }
-        connect()
+        if (PLAY_BILLING_ENABLED) connect()
     }
 
     fun connect() {
+        if (!PLAY_BILLING_ENABLED) {
+            _state.value = _state.value.copy(isBillingReady = false, isPurchaseStatusVerified = false)
+            return
+        }
         if (billingClient.isReady) {
             _state.value = _state.value.copy(isBillingReady = true)
             queryProductDetails(showMessage = false)
@@ -216,6 +220,10 @@ class ProPurchaseManager private constructor(context: Context) : PurchasesUpdate
     }
 
     fun restorePurchases(showMessage: Boolean = true) {
+        if (!PLAY_BILLING_ENABLED) {
+            if (showMessage) _state.value = _state.value.copy(messageResId = R.string.pro_message_unavailable)
+            return
+        }
         if (!billingClient.isReady) {
             connect()
             if (showMessage) {
