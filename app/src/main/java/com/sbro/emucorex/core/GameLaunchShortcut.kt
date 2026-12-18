@@ -32,7 +32,7 @@ object GameLaunchShortcut {
     const val EXTRA_VU0_FAMILY_MASK = "com.sbro.emucorex.extra.VU0_FAMILY_MASK"
     const val EXTRA_VU1_FAMILY_MASK = "com.sbro.emucorex.extra.VU1_FAMILY_MASK"
 
-    private const val SCHEME = "emucorex"
+    private val SCHEMES = setOf("emucorex", "nexus")
     private const val HOST = "launch"
 
     data class LaunchRequest(
@@ -90,14 +90,14 @@ object GameLaunchShortcut {
         val data = intent.data
         val gamePathFromData = when {
             data == null -> null
-            data.scheme == SCHEME && data.host == HOST -> data.getQueryParameter("gamePath")
+            isLaunchUri(data) -> data.getQueryParameter("gamePath")
             data.scheme == "content" || data.scheme == "file" -> data.toString()
             else -> null
         }
         val gamePath = intent.getStringExtra(EXTRA_GAME_PATH) ?: gamePathFromData
         val saveSlot = when {
             intent.hasExtra(EXTRA_SAVE_SLOT) -> normalizeSaveSlot(intent.getIntExtra(EXTRA_SAVE_SLOT, -1))
-            data?.scheme == SCHEME && data.host == HOST -> normalizeSaveSlot(data.getQueryParameter("saveSlot")?.toIntOrNull())
+            isLaunchUri(data) -> normalizeSaveSlot(data.getQueryParameter("saveSlot")?.toIntOrNull())
             else -> null
         }
         val bootBios = intent.getBooleanExtra(EXTRA_BOOT_BIOS, false) ||
@@ -167,12 +167,15 @@ object GameLaunchShortcut {
         }
     }
 
+    private fun isLaunchUri(data: Uri?): Boolean =
+        data != null && data.scheme in SCHEMES && data.host == HOST
+
     private fun optionalIntExtra(intent: Intent, key: String): Int? {
         return if (intent.hasExtra(key)) intent.getIntExtra(key, Int.MIN_VALUE) else null
     }
 
     private fun optionalIntQuery(data: Uri?, key: String): Int? {
-        if (data?.scheme != SCHEME || data.host != HOST) return null
+        if (!isLaunchUri(data)) return null
         return data.getQueryParameter(key)?.toIntOrNull()
     }
 
