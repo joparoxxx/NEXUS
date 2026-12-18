@@ -45,11 +45,15 @@ NEXUS is an independently maintained Android PlayStation 2 emulation platform bu
 
 ### Phase 0 — Repository and build foundation
 
-See [FOUNDATION_AUDIT.md](FOUNDATION_AUDIT.md) for the 2026-12-17 static review, exact open gates, and evidence. Phase 0 remains open until its exit criteria are met; a successful compile alone does not close the native, privacy, billing, license, or device checks.
+See [FOUNDATION_AUDIT.md](FOUNDATION_AUDIT.md), [PRIVACY_DATA_FLOW.md](PRIVACY_DATA_FLOW.md), and [THIRD_PARTY_LICENSE_INVENTORY.md](THIRD_PARTY_LICENSE_INVENTORY.md) for the 2026-12-18 implementation review, data-flow register, discovered license markers, and remaining gates. Phase 0 remains open until its exit criteria are met; a successful compile alone does not close the native, privacy, billing, license, or device checks.
 - [x] Preserve the upstream baseline on `main`.
 - [x] Establish `develop` and feature/fix branch policy.
 - [x] Add Android CI for patch verification, Kotlin unit tests, debug APK build, and 4 KiB/16 KiB library checks.
 - [x] Validate successful Android CI, including native VM startup-gate regression tests and Room migration instrumentation-test compilation (run #111).
+- [x] Disable Firebase Analytics collection by default; consent and ad-related storage start denied. No opt-in UI exists yet, so collection remains off.
+- [x] Disable Play Billing connection, purchase, and restore until NEXUS Play Console products and entitlements are verified; local emulator and local Pro preference remain untouched.
+- [x] Accept both `nexus://launch` and legacy `emucorex://launch` deep links with regression coverage.
+- [x] Record implementation-derived privacy/data flows and discovered license markers; exact server retention and complete dependency licensing remain unresolved.
 - [ ] Complete native/JNI, persistence, privacy, and third-party license audits.
 - [ ] Execute Room migration and save-state interrupted-write instrumentation tests on a device/emulator; CI unit tests now cover atomic file-write failure and collision behavior.
 - [ ] Audit inherited Play Billing and Pro feature gates; remove upstream-only purchase dependencies or redesign them as clearly optional community support.
