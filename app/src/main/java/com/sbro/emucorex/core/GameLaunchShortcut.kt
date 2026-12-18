@@ -90,22 +90,22 @@ object GameLaunchShortcut {
         val data = intent.data
         val gamePathFromData = when {
             data == null -> null
-            isLaunchUri(data) -> data.getQueryParameter("gamePath")
+            isLaunchUri(data) -> data?.getQueryParameter("gamePath")
             data.scheme == "content" || data.scheme == "file" -> data.toString()
             else -> null
         }
         val gamePath = intent.getStringExtra(EXTRA_GAME_PATH) ?: gamePathFromData
         val saveSlot = when {
             intent.hasExtra(EXTRA_SAVE_SLOT) -> normalizeSaveSlot(intent.getIntExtra(EXTRA_SAVE_SLOT, -1))
-            isLaunchUri(data) -> normalizeSaveSlot(data.getQueryParameter("saveSlot")?.toIntOrNull())
+            isLaunchUri(data) -> normalizeSaveSlot(data?.getQueryParameter("saveSlot")?.toIntOrNull())
             else -> null
         }
         val bootBios = intent.getBooleanExtra(EXTRA_BOOT_BIOS, false) ||
-            (isLaunchUri(data) && data.getQueryParameter("bootBios") == "true")
+            (isLaunchUri(data) && data?.getQueryParameter("bootBios") == "true")
         val bootSmokeProbe = BuildConfig.DEBUG && (intent.getBooleanExtra(EXTRA_BOOT_SMOKE_PROBE, false) ||
-            (isLaunchUri(data) && data.getQueryParameter("bootSmoke") == "true"))
+            (isLaunchUri(data) && data?.getQueryParameter("bootSmoke") == "true"))
         val autotestMode = BuildConfig.DEBUG && (intent.getBooleanExtra(EXTRA_AUTOTEST_MODE, false) ||
-            (isLaunchUri(data) && data.getQueryParameter("autotest") == "true"))
+            (isLaunchUri(data) && data?.getQueryParameter("autotest") == "true"))
         if (gamePath.isNullOrBlank() && !bootBios) return null
         return LaunchRequest(
             gamePath = gamePath,
@@ -176,7 +176,7 @@ object GameLaunchShortcut {
 
     private fun optionalIntQuery(data: Uri?, key: String): Int? {
         if (!isLaunchUri(data)) return null
-        return data.getQueryParameter(key)?.toIntOrNull()
+        return data?.getQueryParameter(key)?.toIntOrNull()
     }
 
     private fun debugFamilyMask(intent: Intent, key: String): Int? =
@@ -188,7 +188,7 @@ object GameLaunchShortcut {
 
     private fun optionalBooleanQuery(data: Uri?, key: String): Boolean? {
         if (!isLaunchUri(data)) return null
-        return when (data.getQueryParameter(key)?.lowercase()) {
+        return when (data?.getQueryParameter(key)?.lowercase()) {
             "true", "1", "yes", "on" -> true
             "false", "0", "no", "off" -> false
             else -> null
