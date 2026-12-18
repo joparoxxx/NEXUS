@@ -101,11 +101,11 @@ object GameLaunchShortcut {
             else -> null
         }
         val bootBios = intent.getBooleanExtra(EXTRA_BOOT_BIOS, false) ||
-            (data?.scheme == SCHEME && data.host == HOST && data.getQueryParameter("bootBios") == "true")
+            (isLaunchUri(data) && data.getQueryParameter("bootBios") == "true")
         val bootSmokeProbe = BuildConfig.DEBUG && (intent.getBooleanExtra(EXTRA_BOOT_SMOKE_PROBE, false) ||
-            (data?.scheme == SCHEME && data.host == HOST && data.getQueryParameter("bootSmoke") == "true"))
+            (isLaunchUri(data) && data.getQueryParameter("bootSmoke") == "true"))
         val autotestMode = BuildConfig.DEBUG && (intent.getBooleanExtra(EXTRA_AUTOTEST_MODE, false) ||
-            (data?.scheme == SCHEME && data.host == HOST && data.getQueryParameter("autotest") == "true"))
+            (isLaunchUri(data) && data.getQueryParameter("autotest") == "true"))
         if (gamePath.isNullOrBlank() && !bootBios) return null
         return LaunchRequest(
             gamePath = gamePath,
@@ -161,7 +161,7 @@ object GameLaunchShortcut {
         intent.removeExtra(EXTRA_GS_DUMP_FRAMES)
         intent.removeExtra(EXTRA_GS_DUMP_DELAY_MS)
         val data = intent.data
-        if ((data?.scheme == SCHEME && data.host == HOST) ||
+        if ((isLaunchUri(data)) ||
             data?.scheme == "content" || data?.scheme == "file") {
             intent.data = null
         }
@@ -187,7 +187,7 @@ object GameLaunchShortcut {
     }
 
     private fun optionalBooleanQuery(data: Uri?, key: String): Boolean? {
-        if (data?.scheme != SCHEME || data.host != HOST) return null
+        if (!isLaunchUri(data)) return null
         return when (data.getQueryParameter(key)?.lowercase()) {
             "true", "1", "yes", "on" -> true
             "false", "0", "no", "off" -> false
