@@ -1,12 +1,12 @@
 # NEXUS Foundation Audit
 
-**Review date:** 2026-12-17  
+**Review date:** 2026-12-18  
 **Branch:** `feature/nexus-premium-foundation`  
 **Scope:** Static review of Android build configuration, manifest, Kotlin persistence/security entry points, integrations, and repository license markers. This is not a device, legal, or complete line-by-line audit.
 
 ## Executive result
 
-**Phase 0 remains IN PROGRESS.** Android CI run #111 passes, including the dedicated native VM startup-gate tests, Kotlin unit tests, compilation of Android instrumentation tests, and debug APK packaging for both native page-size variants. Save-state writes now use a shared atomic file writer with regression coverage for interrupted copies, size-limit failures, and occupied-slot collisions; this newest coverage is awaiting CI validation. Product-policy, security-validation, native-runtime, device, and exhaustive license tasks remain open.
+**Phase 0 remains IN PROGRESS.** CI run #111 passed the native VM startup-gate tests, Kotlin unit tests, Android instrumentation-test compilation, and debug APK packaging for both native page-size variants. Atomic save-state writer coverage and the latest privacy/Billing/deep-link changes were committed after that run and still require a fresh successful CI result. Analytics now defaults off with consent denied; Billing is disabled pending NEXUS product verification; both NEXUS and legacy launch schemes are accepted with tests. Native runtime/device, server-side privacy retention, OAuth callback verification, and exhaustive license tasks remain open.
 
 ## Build and CI
 
@@ -50,12 +50,12 @@ Positive controls observed:
 - The inspected manifest does not declare broad external-storage permissions.
 
 Open security/privacy gates:
-- Analytics collection is enabled by default and analytics storage is initially granted. Decide and document the NEXUS consent/disclosure policy before release; minor handling alone does not settle the general consent requirement.
-- Validate all incoming `nexus://launch` and legacy `emucorex://launch` intents, including malformed/untrusted URIs and file/document references.
+- Analytics collection now defaults to disabled and Analytics Storage is initially denied. No user-facing opt-in UI was located, so do not enable collection until disclosure and affirmative consent are implemented. See `PRIVACY_DATA_FLOW.md`.
+- Both `nexus://launch` and legacy `emucorex://launch` schemes are now parsed and regression-tested. Malformed/untrusted URI, content/file reference, and permission boundary testing remains a device/instrumentation gate.
 - Validate the exported Discord OAuth callback and its state/redirect checks with the real optional SDK configuration.
 - Document exact data fields, endpoints, retention, and opt-out behavior for Firebase, feedback, multiplayer/WebRTC, Discord, and RetroAchievements.
 - Review merged release manifest, exported components, backup/data-extraction rules, and network security configuration.
-- Review Play Billing and Pro gates before enabling purchases. The inspected purchase manager still uses inherited product IDs `emucorex_pro`, `emucorex_pro_supporter`, and `emucorex_pro_patron`; no evidence was found that these products are configured for NEXUS's application ID. Keep purchase availability unverified until the Play Console catalog and all gated features are confirmed. Essential emulator functionality must remain free and usable offline.
+- Play Billing connection, product query, purchase and restore are now disabled by default until the inherited IDs `emucorex_pro`, `emucorex_pro_supporter`, and `emucorex_pro_patron` are verified in NEXUS's Play Console catalog and entitlement behavior is audited. Existing local Pro preference is not overwritten by this gate. Essential emulator functionality remains free and usable offline.
 
 ## Native/JNI boundary
 
@@ -66,7 +66,7 @@ Open security/privacy gates:
 
 ## License and provenance inventory
 
-Repository markers include the root project license, `LICENSE.SGSR`, bundled font OFL notices, and third-party notices/licenses in native dependencies (including ASTC encoder and Capstone). The native tree is large and contains many vendored dependencies. This review did not establish a complete per-dependency license/provenance matrix or confirm every bundled binary's redistribution terms.
+Repository markers include the root GPLv3 license, `LICENSE.SGSR`, four bundled font OFL notices, and numerous native third-party license files. See `THIRD_PARTY_LICENSE_INVENTORY.md` for the discovered marker paths and known examples. This is still a partial inventory: the per-dependency SPDX/provenance matrix, exact compiled subsets, optional SDK binary terms, and packaged notice audit are not complete.
 
 Before release:
 1. Generate and review a complete dependency and vendored-source license inventory.
@@ -84,8 +84,8 @@ Before release:
 | Native VM startup-timeout gate regression test | Passed in CI run #111; full Android lifecycle/device validation pending |
 | JNI/native lifecycle and Android game-boot validation | Pending device/native lane |
 | Persistence migration and interrupted-write validation | Room migration test compiles in run #111; atomic save-state writer tests added, latest CI validation pending; device validation pending |
-| Privacy/data-flow and exported-component review | Static findings recorded; policy and runtime checks pending |
-| Play Billing/Pro product mapping and free/offline policy | Unresolved |
-| Complete third-party license/provenance inventory | Unresolved |
+| Privacy/data-flow and exported-component review | Analytics off by default; data-flow register added; server retention, consent UI, OAuth callback and release manifest review pending |
+| Play Billing/Pro product mapping and free/offline policy | Billing disabled; NEXUS Play Console product mapping still unverified |
+| Complete third-party license/provenance inventory | Partial marker inventory documented; per-dependency review and packaged notices pending |
 
-**Exit rule:** Do not close Phase 0 until the build workflow passes, the VM startup-timeout regression is deterministically tested, product/privacy decisions are documented, the license inventory is complete, and device-dependent validation has an explicit verified result or a separately approved tracked hardware gate.
+**Exit rule:** Do not close Phase 0 until the latest commit passes the full build workflow, the VM startup-timeout regression is deterministically tested, privacy/Billing decisions are implemented and documented, the complete license/provenance and packaged-notice audit is reviewed, OAuth/runtime security checks pass, and device-dependent persistence/native lifecycle validation has a verified result or a separately approved tracked hardware gate.
