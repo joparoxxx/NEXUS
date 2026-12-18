@@ -89,3 +89,10 @@ Before release:
 | Complete third-party license/provenance inventory | Partial marker inventory documented; per-dependency review and packaged notices pending |
 
 **Exit rule:** Do not close Phase 0 until the latest commit passes the full build workflow, the VM startup-timeout regression is deterministically tested, privacy/Billing decisions are implemented and documented, the complete license/provenance and packaged-notice audit is reviewed, OAuth/runtime security checks pass, and device-dependent persistence/native lifecycle validation has a verified result or a separately approved tracked hardware gate.
+
+## CI queue incident — 2026-12-18
+
+- Android Build Validation run #117 (run ID 50096876100) is still queued for commit `65f7e4b4632373005c3a8ecfd4e0572b11e7ea75`; GitHub reports zero assigned jobs. This is not a test failure because no runner has started a job.
+- The current feature branch head is `c6ee2b8b13fcbbfc03628431bc2b47d4c2f82100`. Run #117 is stale and cannot validate the current head.
+- The workflow already declares `workflow_dispatch` and push triggers for `feature/**`. The connected GitHub actions available to this maintenance session expose run/job reads and failed-job reruns, but not workflow dispatch or cancellation. A queued run with no jobs cannot be repaired by retrying failed jobs.
+- Do not mark CI green or Phase 0 complete until a fresh run for the current branch head completes successfully. If the push-triggered run is not created, use GitHub Actions → Android Build Validation → Run workflow, selecting `feature/nexus-premium-foundation`; cancel the stale queued run from the Actions UI if GitHub continues to hold it.
