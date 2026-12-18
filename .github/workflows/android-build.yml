@@ -14,7 +14,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: android-ci-${{ github.workflow }}-${{ github.ref }}
+  # Versioned recovery group: bypass a potentially stale queued run in the old group.
+  group: android-ci-recovery-v2-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
