@@ -124,6 +124,7 @@ import com.sbro.emucorex.ui.common.tvFocusGroup
 import com.sbro.emucorex.ui.common.appStatusBarTopPadding
 import com.sbro.emucorex.ui.common.appScreenTopPadding
 import com.sbro.emucorex.ui.theme.ScreenHorizontalPadding
+import com.sbro.emucorex.ui.theme.NexusSpacing
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -152,7 +153,7 @@ fun GameDetailScreen(
     val debouncedBack = rememberDebouncedClick(onClick = onBackClick)
     val selectedScreenshotIndex = rememberSaveable { mutableIntStateOf(-1) }
     val selectedVideoIndex = rememberSaveable { mutableIntStateOf(-1) }
-    val horizontalInset = ScreenHorizontalPadding
+    val horizontalInset = NexusSpacing.sm
     val contentMaxWidth = if (isLandscape) 760.dp else Dp.Unspecified
     val heroMaxWidth = if (isLandscape) 240.dp else Dp.Unspecified
     val backFocusRequester = remember { FocusRequester() }
