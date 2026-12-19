@@ -59,6 +59,7 @@ See [FOUNDATION_AUDIT.md](FOUNDATION_AUDIT.md), [PRIVACY_DATA_FLOW.md](PRIVACY_D
 - [ ] Audit inherited Play Billing and Pro feature gates; remove upstream-only purchase dependencies or redesign them as clearly optional community support.
 
 ### Phase 1 — Product identity and design system
+- [x] Establish shared NEXUS Material 3 shape scale, named spacing increments, and 48 dp minimum touch-target token; apply the shared shape scale to standard light, dark, and Pro themes.
 - [x] Set the visible app name to NEXUS.
 - [x] Set Android application ID to `com.joparoxxx.nexus`.
 - [x] Establish NEXUS launcher mark and core color tokens.
