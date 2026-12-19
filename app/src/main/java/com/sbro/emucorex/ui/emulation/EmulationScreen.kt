@@ -103,6 +103,7 @@ import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
 import com.sbro.emucorex.ui.common.AppAlertDialog as AlertDialog
+import com.sbro.emucorex.ui.theme.NexusSpacing
 import com.sbro.emucorex.ui.theme.style.Button
 import androidx.compose.material3.CircularProgressIndicator
 import com.sbro.emucorex.ui.theme.style.FilterChip
@@ -4292,7 +4293,7 @@ private fun EmulationSidebarMenu(
     modifier: Modifier = Modifier
 ) {
     val sectionTitleColor = MaterialTheme.colorScheme.primary
-    val sectionSpacing = 16.dp
+    val sectionSpacing = NexusSpacing.lg
     // This native capability is independent of tab visibility and scroll position.
     val maxUpscaleMultiplier = remember(uiState.renderer) {
         EmulatorBridge.getMaxUpscaleMultiplier(uiState.renderer)
