@@ -206,7 +206,7 @@ fun EmuCoreXTheme(
         ThemeMode.CUSTOM -> safeCustomTheme.toShapes()
         ThemeMode.NEON -> NeonShapes
         ThemeMode.PACKAGE -> packageConfig!!.toShapes(extras.shapeStyle, extras.shapeScale)
-        else -> MaterialTheme.shapes
+        else -> NexusShapes
     }
 
     val packageFont = packageStyle?.font
