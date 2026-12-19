@@ -196,9 +196,11 @@ fun EmuCoreXTheme(
                 backgroundFile = activePackage?.backgroundFile
             )
             else -> ThemeExtras(
-                accent1 = colorScheme.primary,
-                accent2 = colorScheme.tertiary,
-                accent3 = colorScheme.secondary
+                uiStyle = UiStyle.AERO,
+                header = com.sbro.emucorex.data.theme.HeaderVariant.GLASS,
+                accent1 = Color(0xFF8057F5),
+                accent2 = Color(0xFF32B9D6),
+                accent3 = Color(0xFF6D7CFF)
             )
         }
     }
