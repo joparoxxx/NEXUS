@@ -101,11 +101,33 @@ private fun stylePanelLook(
         )
         UiStyle.AERO -> PanelLook(
             modifier = if (visible) Modifier.overlayInShape(shape) {
-                drawRect(Brush.verticalGradient(0f to Color.White.copy(alpha = 0.20f), 0.45f to Color.Transparent))
+                // Layered specular reflection: bright upper rim, cool mid-glass tint,
+                // and a restrained lower edge to give panels depth without real-time blur.
+                drawRect(
+                    Brush.verticalGradient(
+                        0f to Color.White.copy(alpha = 0.22f),
+                        0.16f to scheme.primary.copy(alpha = 0.055f),
+                        0.58f to Color.Transparent,
+                        1f to Color.Black.copy(alpha = 0.10f)
+                    )
+                )
+                drawRect(
+                    Brush.horizontalGradient(
+                        0f to scheme.secondary.copy(alpha = 0.07f),
+                        0.18f to Color.Transparent,
+                        0.82f to Color.Transparent,
+                        1f to scheme.primary.copy(alpha = 0.06f)
+                    )
+                )
+                drawRect(
+                    Color.White.copy(alpha = 0.12f),
+                    style = Stroke(width = 0.7.dp.toPx())
+                )
             } else Modifier,
-            color = color.copy(alpha = color.alpha * 0.62f),
-            border = if (visible) BorderStroke(1.dp, Color.White.copy(alpha = 0.30f)) else border,
-            shadowElevation = 0.dp, tonalElevation = 0.dp
+            color = color.copy(alpha = color.alpha * 0.58f),
+            border = if (visible) BorderStroke(1.dp, Color.White.copy(alpha = 0.34f)) else border,
+            shadowElevation = if (visible) maxOf(shadowElevation, 2.dp) else 0.dp,
+            tonalElevation = 0.dp
         )
         UiStyle.METRO -> PanelLook(Modifier, color, null, 0.dp, 0.dp)
         UiStyle.OSD -> PanelLook(
