@@ -178,6 +178,7 @@ import com.sbro.emucorex.ui.ps2shell.Ps2ShellScreen
 import com.sbro.emucorex.ui.theme.GradientEnd
 import com.sbro.emucorex.ui.theme.GradientStart
 import com.sbro.emucorex.ui.theme.ScreenHorizontalPadding
+import com.sbro.emucorex.ui.theme.NexusSpacing
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.text.NumberFormat
@@ -270,8 +271,8 @@ fun HomeScreen(
     val bottomInset = if (isShelfView) 0.dp else WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val horizontalSystemBarPadding = if (isShelfView) PaddingValues(0.dp) else navigationBarsHorizontalPaddingValues()
     val horizontalInset = ScreenHorizontalPadding
-    val sectionTopSpacing = 2.dp
-    val sectionInnerSpacing = 4.dp
+    val sectionTopSpacing = NexusSpacing.xxs
+    val sectionInnerSpacing = NexusSpacing.xs
     val baseCellSize = if (isLandscape) 94.dp else 102.dp
     val minCellSize = baseCellSize * uiState.homeGridScale
     val tvReservedContentWidthDp = if (tvUiEnabled) {
