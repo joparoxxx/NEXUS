@@ -66,6 +66,7 @@ See [FOUNDATION_AUDIT.md](FOUNDATION_AUDIT.md), [PRIVACY_DATA_FLOW.md](PRIVACY_D
 - [x] Replace inherited upstream-facing README with independent NEXUS documentation.
 - [ ] Apply and verify a consistent design system across library, game details, settings, and in-game overlays.
 - [x] Define explicit display-medium and display-small typography roles; migrate Home library section spacing and Game Details horizontal inset to shared NEXUS spacing tokens.
+- [x] Migrate the primary Settings screen inset spacing and in-game menu section spacing to shared NEXUS tokens.
 - [ ] Verify light/dark theme contrast and accessibility on real devices.
 
 ### Phase 2 — Application and native reliability
