@@ -115,6 +115,8 @@ android {
 
     buildTypes {
         debug {
+            // Explicitly sign CI and locally assembled debug APKs with the standard debug key.
+            signingConfig = signingConfigs.getByName("debug")
             buildConfigField("boolean", "TFX_PREPARATION_DIAGNOSTICS",
                 (providers.gradleProperty("emucorex.tfxPreparationDiagnostics").orNull == "true").toString())
             externalNativeBuild {
