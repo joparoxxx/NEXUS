@@ -64,7 +64,7 @@ See [FOUNDATION_AUDIT.md](FOUNDATION_AUDIT.md), [PRIVACY_DATA_FLOW.md](PRIVACY_D
 - [x] Set Android application ID to `com.joparoxxx.nexus`.
 - [x] Establish NEXUS launcher mark and core color tokens.
 - [x] Replace inherited upstream-facing README with independent NEXUS documentation.
-- [ ] Apply and verify a consistent design system across library, game details, settings, and in-game overlays.
+- [ ] Apply and verify a consistent design system across library, game details, settings, and in-game overlays.\n- [x] Adopt the approved NEXUS Liquid Glass direction in the shared theme layer: translucent AERO panels, glass headers, and violet/cyan accents. Screen-by-screen polish, blur/performance validation, and device verification remain open.
 - [x] Define explicit display-medium and display-small typography roles; migrate Home library section spacing and Game Details horizontal inset to shared NEXUS spacing tokens.
 - [x] Migrate the primary Settings screen inset spacing and in-game menu section spacing to shared NEXUS tokens.
 - [ ] Verify light/dark theme contrast and accessibility on real devices.
@@ -117,3 +117,4 @@ A feature is complete only when:
 - Native library names and the 4 KiB/16 KiB page-size variants must remain intact.
 - Save states, memory cards, database schemas, and persisted DataStore keys must not be changed casually.
 - Optional Firebase, Play services, Discord, multiplayer, WebRTC, and RetroAchievements integrations need individual privacy, dependency, and licensing review.
+\n\n### Liquid Glass implementation notes\n- Shared AERO styling applies translucent panel fills, specular highlights, and fine glass-like outlines through the existing styled-surface system.\n- Shared headers use the GLASS variant; the NEXUS accent palette shifts to violet and cyan.\n- This is a lightweight Compose glass treatment, not a guaranteed real-time backdrop blur. Avoid expensive blur on emulator/gameplay surfaces until device performance is measured.\n
