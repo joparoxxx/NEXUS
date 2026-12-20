@@ -121,7 +121,6 @@ import com.sbro.emucorex.ui.theme.style.Switch
 import androidx.compose.material3.Text
 import com.sbro.emucorex.ui.theme.style.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.awaitDispose
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -8378,7 +8377,8 @@ private fun SystemPerformanceHud(
     metricsMask: Int
 ) {
     val context = LocalContext.current
-    val batteryReadings by produceState(initialValue = Pair<Int?, Float?>(null, null), context) {
+    val batteryReadings = remember(context) { mutableStateOf<Pair<Int?, Float?>>(null to null) }
+    DisposableEffect(context) {
         fun readBattery(intent: Intent): Pair<Int?, Float?> {
             val level = intent.getIntExtra(android.os.BatteryManager.EXTRA_LEVEL, -1)
             val scale = intent.getIntExtra(android.os.BatteryManager.EXTRA_SCALE, -1)
@@ -8391,7 +8391,7 @@ private fun SystemPerformanceHud(
         }
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(receiverContext: Context?, intent: Intent?) {
-                intent?.let { value = readBattery(it) }
+                intent?.let { batteryReadings.value = readBattery(it) }
             }
         }
         val filter = IntentFilter(Intent.ACTION_BATTERY_CHANGED)
@@ -8401,8 +8401,8 @@ private fun SystemPerformanceHud(
             @Suppress("DEPRECATION")
             context.registerReceiver(receiver, filter)
         }
-        stickyIntent?.let { value = readBattery(it) }
-        awaitDispose { runCatching { context.unregisterReceiver(receiver) } }
+        stickyIntent?.let { batteryReadings.value = readBattery(it) }
+        onDispose { runCatching { context.unregisterReceiver(receiver) } }
     }
     val safeScale = fontScale.coerceIn(0.75f, 1.25f)
     val speedColor = when {
