@@ -4528,13 +4528,11 @@ private fun EmulationSidebarMenu(
                         if (!mergedIntoPreviousSaveStates &&
                             (section == GameMenuSectionId.SAVE_STATES || section == GameMenuSectionId.AUTO_SAVE)
                         ) {
-                        Surface(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = neonShape(16.dp),
-                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
+                        NexusGlassPanel(
+                            modifier = Modifier.fillMaxWidth()
                         ) {
                             Column(
-                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                                modifier = Modifier.padding(horizontal = 2.dp, vertical = 0.dp),
                                 verticalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
                                 if (section == GameMenuSectionId.SAVE_STATES) {
@@ -4675,16 +4673,13 @@ private fun EmulationSidebarMenu(
                         if ((section == GameMenuSectionId.AUTO_SAVE && !mergedIntoPreviousSaveStates) ||
                             includeFollowingAutoSave
                         ) {
-                        Surface(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = neonShape(16.dp),
-                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f))
+                        NexusGlassPanel(
+                            modifier = Modifier.fillMaxWidth()
                         ) {
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                                    .padding(horizontal = 2.dp, vertical = 0.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
