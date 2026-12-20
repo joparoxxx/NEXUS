@@ -72,6 +72,7 @@ NEXUS is an independently maintained Android PlayStation 2 emulation platform bu
 - [x] Refine AERO buttons with a brighter glass gradient, reflective edge treatment, and pressed-state adjustment.
 - [x] Confirm Home, Game Details, Settings, and Emulation screens use the shared styled Surface/Button wrappers; their existing layouts and emulator input/rendering paths remain intact.
 - [x] Enforce landscape orientation on the main app activity and ignore legacy portrait/auto preference changes for the NEXUS shell.
+- [ ] Refine the in-game status/performance HUD into a compact, low-obstruction glass overlay; validate visibility, readability, and touch-control clearance on device.
 - [ ] Replace the inherited screen compositions with a purpose-built NEXUS console dashboard: Home, Library, Game Details, Settings, and gameplay overlay; do not treat wrapper styling as a completed redesign.
 - [ ] Apply distinct Dark and Light Liquid Glass palettes with violet/cyan gamer accents, accessible contrast, and consistent component states.
 - [ ] Rework primary navigation, featured-game presentation, recently played/library browsing, game actions, and settings information hierarchy for landscape layouts.
