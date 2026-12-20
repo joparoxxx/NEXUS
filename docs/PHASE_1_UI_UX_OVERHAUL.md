@@ -68,6 +68,13 @@ NEXUS is presented as a landscape-first gaming console interface. The redesign i
 - P1.7 static checks: confirmed the main Activity declarations remain landscape; both Android validation workflows are manual-only (`workflow_dispatch`); no workflow was triggered. Added unit tests for battery/temperature metric bitmasks and default opt-in behavior.
 - P1.7 is **not passed**: this session has no GitHub Actions dispatch capability and no successful Gradle build/test/APK result is available. Device-level dark/light, aspect-ratio, touch, keyboard and gamepad regression still requires validation.
 
+### P1.0–P1.3 continuation — 2026-12-20
+- P1.0: refined shared glass tokens and added an adaptive top-edge sheen with contrast tuned against the active light/dark color scheme.
+- P1.1: redesigned the library search control as an integrated glass input and refined list-card surfaces; existing search, sorting, refresh, view-mode and game actions remain owned by the existing ViewModel/callbacks.
+- P1.2: applied the shared glass panel to the permanent GLASS navigation rail and strengthened selected-destination indication. Existing adaptive/modal navigation, drawer state, keyboard and gamepad focus flow were retained.
+- P1.3: grouped game title and metadata into a coherent detail panel; migrated compatibility, overview, comments and source-note surfaces to the shared glass system. Game launch/navigation and media/comment callbacks were not changed.
+- This is a visual implementation pass, not acceptance: the complete home/library information architecture and detail page still need review at device aspect ratios, and all P1.0–P1.3 changes require build and interaction regression testing.
+
 ### Not yet accepted / still pending
 - Complete home/library information architecture, discovery/filter/sort states and app-shell navigation/focus redesign.
 - Complete game-detail metadata, launch/resume hierarchy and media/secondary-action redesign.
