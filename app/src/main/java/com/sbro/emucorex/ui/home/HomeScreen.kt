@@ -1316,47 +1316,53 @@ private fun HomeSearchField(
     sectionBottomSpacing: androidx.compose.ui.unit.Dp,
     onSearchQueryChange: (String) -> Unit
 ) {
-    OutlinedTextField(
-        value = searchQuery,
-        onValueChange = onSearchQueryChange,
+    NexusGlassPanel(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = horizontalInset)
-            .padding(top = 0.dp, bottom = sectionBottomSpacing)
-            .skipGamepadTextFieldFocus(),
-        placeholder = {
-            Text(
-                stringResource(R.string.home_search),
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
-            )
-        },
-        leadingIcon = {
-            Icon(
-                imageVector = Icons.Rounded.Search,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
-            )
-        },
-        trailingIcon = {
-            if (searchQuery.isNotBlank()) {
-                IconButton(onClick = { onSearchQueryChange("") }) {
-                    Icon(
-                        imageVector = Icons.Rounded.Close,
-                        contentDescription = stringResource(R.string.home_search_clear),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+            .padding(bottom = sectionBottomSpacing),
+        emphasized = false
+    ) {
+        OutlinedTextField(
+            value = searchQuery,
+            onValueChange = onSearchQueryChange,
+            modifier = Modifier
+                .fillMaxWidth()
+                .skipGamepadTextFieldFocus(),
+            placeholder = {
+                Text(
+                    stringResource(R.string.home_search),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.62f)
+                )
+            },
+            leadingIcon = {
+                Icon(
+                    imageVector = Icons.Rounded.Search,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.72f)
+                )
+            },
+            trailingIcon = {
+                if (searchQuery.isNotBlank()) {
+                    IconButton(onClick = { onSearchQueryChange("") }) {
+                        Icon(
+                            imageVector = Icons.Rounded.Close,
+                            contentDescription = stringResource(R.string.home_search_clear),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
-            }
-        },
-        singleLine = true,
-        shape = neonShape(20.dp),
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
-            unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f),
-            focusedContainerColor = MaterialTheme.colorScheme.surface,
-            unfocusedContainerColor = MaterialTheme.colorScheme.surface
+            },
+            singleLine = true,
+            shape = neonShape(16.dp),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.58f),
+                unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.24f),
+                focusedContainerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.16f),
+                unfocusedContainerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.16f)
+            )
         )
-    )
+    }
 }
 
 @Composable
