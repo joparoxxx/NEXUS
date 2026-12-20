@@ -7,8 +7,8 @@ import org.junit.Test
 class PerformanceOverlayPreferencesTest {
     @Test
     fun batteryAndTemperatureMetricsAreAvailableAsIndependentOptions() {
-        assertTrue(PerformanceOverlayMetrics.ALL and PerformanceOverlayMetrics.BATTERY != 0)
-        assertTrue(PerformanceOverlayMetrics.ALL and PerformanceOverlayMetrics.TEMPERATURE != 0)
+        assertTrue((PerformanceOverlayMetrics.ALL and PerformanceOverlayMetrics.BATTERY) != 0)
+        assertTrue((PerformanceOverlayMetrics.ALL and PerformanceOverlayMetrics.TEMPERATURE) != 0)
         assertFalse(PerformanceOverlayMetrics.BATTERY == PerformanceOverlayMetrics.TEMPERATURE)
     }
 
@@ -23,6 +23,6 @@ class PerformanceOverlayPreferencesTest {
     @Test
     fun sanitizingAnOverlayMaskPreservesBothDeviceMetrics() {
         val selected = PerformanceOverlayMetrics.BATTERY or PerformanceOverlayMetrics.TEMPERATURE
-        assertTrue(PerformanceOverlayMetrics.sanitize(selected) and selected == selected)
+        assertTrue((PerformanceOverlayMetrics.sanitize(selected) and selected) == selected)
     }
 }
