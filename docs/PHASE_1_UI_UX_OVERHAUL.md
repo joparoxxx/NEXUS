@@ -62,6 +62,12 @@ NEXUS is presented as a landscape-first gaming console interface. The redesign i
 - Added unit regression coverage for independent battery/temperature metric availability, opt-in defaults, and mask sanitization.
 - Confirmed the Android build workflow remains manual-only (`workflow_dispatch`). No workflow was started.
 
+### P1.5–P1.7 continuation — 2026-12-20
+- P1.5: migrated the shared settings category container to `NexusGlassPanel`; existing settings categories, values, and callbacks remain in place. The existing settings metric selector exposes Battery percentage and Battery temperature independently.
+- P1.6: migrated the shared dialog scaffold, memory-card item cards, save-state item cards, catalog search input, onboarding completion state, and profile feature dialogs to the shared glass treatment. These changes are presentation-only and retain their existing actions and state owners.
+- P1.7 static checks: confirmed the main Activity declarations remain landscape; both Android validation workflows are manual-only (`workflow_dispatch`); no workflow was triggered. Added unit tests for battery/temperature metric bitmasks and default opt-in behavior.
+- P1.7 is **not passed**: this session has no GitHub Actions dispatch capability and no successful Gradle build/test/APK result is available. Device-level dark/light, aspect-ratio, touch, keyboard and gamepad regression still requires validation.
+
 ### Not yet accepted / still pending
 - Full navigation and home/library information architecture redesign.
 - Game detail metadata, launch action and media sections redesign.
