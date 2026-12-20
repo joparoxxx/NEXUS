@@ -2747,21 +2747,14 @@ private fun BoxScope.EmulationPerformanceOverlay(
             )
             .zIndex(30f)
     ) {
-        if (uiState.fpsOverlayMode == FPS_OVERLAY_MODE_SIMPLE) {
-            SimpleFpsCounter(
-                fps = performance.fps,
-                fontScale = uiState.fpsOverlayScale / 100f
-            )
-        } else {
-            SystemPerformanceHud(
-                speedPercent = performance.speedPercent,
-                text = performance.overlayText,
-                fixedHeaderLine = uiState.performanceOverlayHeader,
-                isRightCorner = uiState.fpsOverlayCorner.isRightOverlayCorner(),
-                fontScale = uiState.fpsOverlayScale / 100f,
-                metricsMask = uiState.fpsOverlayMetrics
-            )
-        }
+        SystemPerformanceHud(
+            fps = performance.fps,
+            speedPercent = performance.speedPercent,
+            text = performance.overlayText,
+            fixedHeaderLine = uiState.performanceOverlayHeader,
+            fontScale = uiState.fpsOverlayScale / 100f,
+            metricsMask = uiState.fpsOverlayMetrics
+        )
     }
 }
 
@@ -8373,24 +8366,14 @@ private val PerformanceHighlightLabels = listOf(
 
 @Composable
 private fun SystemPerformanceHud(
+    fps: String,
     speedPercent: Float,
     text: String,
     fixedHeaderLine: String,
-    isRightCorner: Boolean = false,
     fontScale: Float,
     metricsMask: Int
 ) {
-    // Keep the gameplay HUD glanceable: the capsule exposes only the two
-    // values players need most often. Detailed metrics remain available in
-    // the existing performance settings/monitoring flow.
     val safeScale = fontScale.coerceIn(0.75f, 1.25f)
-    val fpsValue = remember(text, metricsMask, fixedHeaderLine) {
-        Regex("""FPS:\s*([0-9]+(?:\.[0-9]+)?)""")
-            .find(text)
-            ?.groupValues
-            ?.getOrNull(1)
-            ?.toFloatOrNull()
-    }
     val speedColor = when {
         speedPercent < 90f -> Color(0xFFFF626B)
         speedPercent < 99f -> Color(0xFFFFC45C)
@@ -8398,72 +8381,95 @@ private fun SystemPerformanceHud(
         speedPercent <= 110f -> Color(0xFFB5F078)
         else -> Color(0xFF63D9FF)
     }
+    val metricValues = remember(fps, speedPercent, text, fixedHeaderLine, metricsMask) {
+        val lines = text.lines()
+        fun findValue(pattern: Regex): String? = lines.firstNotNullOfOrNull { line ->
+            pattern.find(line)?.groupValues?.getOrNull(1)?.trim()?.takeIf(String::isNotEmpty)
+        }
+        buildList {
+            if (PerformanceOverlayMetrics.isEnabled(metricsMask, PerformanceOverlayMetrics.FPS)) {
+                add("FPS" to (fps.toFloatOrNull()?.let { it.roundToInt().toString() } ?: "—"))
+            }
+            if (PerformanceOverlayMetrics.isEnabled(metricsMask, PerformanceOverlayMetrics.VPS)) {
+                add("VPS" to (findValue(Regex("""VPS:\\s*([0-9]+(?:\\.[0-9]+)?)""")) ?: "—"))
+            }
+            if (PerformanceOverlayMetrics.isEnabled(metricsMask, PerformanceOverlayMetrics.SPEED)) {
+                add("SPEED" to "${speedPercent.roundToInt()}%")
+            }
+            val patterns = listOf(
+                PerformanceOverlayMetrics.TARGET to ("TARGET" to Regex("""Target:\\s*([^|\\n]+)""")),
+                PerformanceOverlayMetrics.RENDERER to ("GPU" to Regex("""(?:Renderer|GPU):\\s*([^|\\n]+)""")),
+                PerformanceOverlayMetrics.AUDIO to ("AUDIO" to Regex("""Audio:\\s*([^|\\n]+)""")),
+                PerformanceOverlayMetrics.VRAM to ("VRAM" to Regex("""VRAM:\\s*([^|\\n]+)""")),
+                PerformanceOverlayMetrics.FRAME_TIME to ("FRAME" to Regex("""Frame:\\s*([^\\n]+)""")),
+                PerformanceOverlayMetrics.QUEUE to ("QUEUE" to Regex("""(?:GS )?Queue:\\s*([^|\\n]+)""")),
+                PerformanceOverlayMetrics.RESOLUTION to ("RES" to Regex("""Res(?:olution)?:\\s*([^|\\n]+)""")),
+                PerformanceOverlayMetrics.HOST_CPU to ("CPU" to Regex("""CPU:\\s*([^|\\n]+)""")),
+                PerformanceOverlayMetrics.HOST_GPU to ("GPU" to Regex("""GPU:\\s*([^|\\n]+)""")),
+                PerformanceOverlayMetrics.DRIVER to ("DRIVER" to Regex("""Driver:\\s*([^|\\n]+)""")),
+                PerformanceOverlayMetrics.EE to ("EE" to Regex("""EE:\\s*([^|\\n]+)""")),
+                PerformanceOverlayMetrics.GS to ("GS" to Regex("""GS:\\s*([^|\\n]+)""")),
+                PerformanceOverlayMetrics.VU to ("VU" to Regex("""VU:\\s*([^|\\n]+)""")),
+                PerformanceOverlayMetrics.IOP to ("IOP" to Regex("""IOP:\\s*([^|\\n]+)""")),
+                PerformanceOverlayMetrics.SOFTWARE_THREADS to ("THREADS" to Regex("""SW-[^:]*:\\s*([^|\\n]+)"""))
+            )
+            patterns.forEach { (metric, entry) ->
+                if (PerformanceOverlayMetrics.isEnabled(metricsMask, metric)) {
+                    findValue(entry.second)?.let { add(entry.first to it) }
+                }
+            }
+            if (PerformanceOverlayMetrics.isEnabled(metricsMask, PerformanceOverlayMetrics.VERSION)) {
+                fixedHeaderLine.takeIf(String::isNotBlank)?.let { add("NEXUS" to it) }
+            }
+        }.distinctBy { it.first }.take(6)
+    }
+    if (metricValues.isEmpty()) return
     val capsuleShape = RoundedCornerShape(999.dp)
     Row(
         modifier = Modifier
             .clip(capsuleShape)
             .background(Color(0xB90A1020))
-            .border(
-                width = 0.75.dp,
-                color = Color(0x668D9BFF),
-                shape = capsuleShape
-            )
+            .border(0.75.dp, Color(0x668D9BFF), capsuleShape)
             .padding(horizontal = 10.dp * safeScale, vertical = 6.dp * safeScale),
         horizontalArrangement = Arrangement.spacedBy(7.dp * safeScale),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
-            modifier = Modifier
-                .size(6.dp * safeScale)
+            Modifier.size(6.dp * safeScale)
                 .clip(RoundedCornerShape(50))
                 .background(speedColor)
         )
-        Text(
-            text = "FPS",
-            style = MaterialTheme.typography.labelSmall.copy(
-                fontWeight = FontWeight.Bold,
-                fontSize = 9.sp * safeScale,
-                letterSpacing = 0.35.sp
-            ),
-            color = Color.White.copy(alpha = 0.68f),
-            maxLines = 1
-        )
-        Text(
-            text = fpsValue?.let { it.roundToInt().toString() } ?: "—",
-            style = MaterialTheme.typography.labelMedium.copy(
-                fontWeight = FontWeight.ExtraBold,
-                fontSize = 11.sp * safeScale,
-                fontFamily = FontFamily.Monospace
-            ),
-            color = Color.White,
-            maxLines = 1
-        )
-        Box(
-            modifier = Modifier
-                .width(1.dp)
-                .height(12.dp * safeScale)
-                .background(Color.White.copy(alpha = 0.22f))
-        )
-        Text(
-            text = "SPEED",
-            style = MaterialTheme.typography.labelSmall.copy(
-                fontWeight = FontWeight.Bold,
-                fontSize = 9.sp * safeScale,
-                letterSpacing = 0.35.sp
-            ),
-            color = Color.White.copy(alpha = 0.68f),
-            maxLines = 1
-        )
-        Text(
-            text = "${speedPercent.roundToInt()}%",
-            style = MaterialTheme.typography.labelMedium.copy(
-                fontWeight = FontWeight.ExtraBold,
-                fontSize = 11.sp * safeScale,
-                fontFamily = FontFamily.Monospace
-            ),
-            color = speedColor,
-            maxLines = 1
-        )
+        metricValues.forEachIndexed { index, metric ->
+            if (index > 0) {
+                Box(
+                    Modifier.width(1.dp)
+                        .height(12.dp * safeScale)
+                        .background(Color.White.copy(alpha = 0.22f))
+                )
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
+                Text(
+                    metric.first,
+                    color = Color.White.copy(alpha = 0.62f),
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 8.sp * safeScale,
+                        letterSpacing = 0.25.sp
+                    ),
+                    maxLines = 1
+                )
+                Text(
+                    metric.second,
+                    color = if (metric.first == "SPEED") speedColor else Color.White,
+                    style = MaterialTheme.typography.labelMedium.copy(
+                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 10.sp * safeScale,
+                        fontFamily = FontFamily.Monospace
+                    ),
+                    maxLines = 1
+                )
+            }
+        }
     }
 }
 
