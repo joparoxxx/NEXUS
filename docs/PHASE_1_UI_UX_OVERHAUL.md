@@ -45,3 +45,23 @@ NEXUS is presented as a landscape-first gaming console interface. The redesign i
 - Capsule never blocks critical gameplay content and respects per-metric visibility settings.
 - No workflow is triggered by a push; validation runs only by explicit manual dispatch.
 - No merge to `main` without explicit approval.
+
+## Implementation log
+
+### Completed in the current foundation pass
+- Added `ui/theme/NexusDesignSystem.kt` with shared glass panel, section heading, metric pill, primary action surface and visual tokens.
+- Applied the glass panel to the Home library header.
+- Applied the glass panel to the Settings compact top bar.
+- Applied the glass panel to the Game Detail hero artwork container.
+- Added this phase plan to the repository.
+
+### Not yet accepted / still pending
+- Full navigation and home/library information architecture redesign.
+- Game detail metadata, launch action and media sections redesign.
+- Full Settings category/tab and control redesign.
+- Player pause menu and status capsule redesign.
+- Remaining secondary screens, dialogs and onboarding.
+- Dark/Light visual QA on actual devices.
+- Build, unit-test and APK validation. No successful validation is claimed for these commits.
+
+The current work is a first integrated design-system pass, not Phase 1 completion. Phase 1 remains open until all remaining screen groups are migrated and the manual validation workflow passes.
