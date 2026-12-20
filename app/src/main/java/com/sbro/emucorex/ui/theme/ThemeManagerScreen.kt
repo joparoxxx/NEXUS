@@ -80,6 +80,12 @@ import com.sbro.emucorex.ui.theme.neon.neonShape
 import java.util.UUID
 import kotlin.math.roundToInt
 import com.sbro.emucorex.ui.theme.neon.neonButtonShape
+import com.sbro.emucorex.ui.theme.style.Button
+import com.sbro.emucorex.ui.theme.style.FilterChip
+import com.sbro.emucorex.ui.theme.style.OutlinedButton
+import com.sbro.emucorex.ui.theme.style.Surface
+import com.sbro.emucorex.ui.theme.style.Switch
+import com.sbro.emucorex.ui.theme.style.TextButton
 
 @Composable
 private fun managerCardShape() = neonShape(28.dp)
