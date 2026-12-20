@@ -106,6 +106,7 @@ import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
 import com.sbro.emucorex.ui.common.AppAlertDialog as AlertDialog
+import com.sbro.emucorex.ui.theme.NexusGlassPanel
 import com.sbro.emucorex.ui.theme.NexusSpacing
 import com.sbro.emucorex.ui.theme.style.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -4404,16 +4405,15 @@ private fun EmulationSidebarMenu(
                         )
                     )
                 }
-                Surface(
-                    shape = neonShape(22.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.30f),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f))
+                NexusGlassPanel(
+                    modifier = Modifier.fillMaxWidth(),
+                    emphasized = true
                 ) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
                             .background(headerGradientBrush)
-                            .padding(horizontal = 18.dp, vertical = 16.dp),
+                            .padding(vertical = 2.dp),
                         horizontalArrangement = Arrangement.spacedBy(16.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -8464,10 +8464,34 @@ private fun SystemPerformanceHud(
     val capsuleShape = RoundedCornerShape(999.dp)
     Row(
         modifier = Modifier
-            .clip(capsuleShape)
-            .background(Color(0xB90A1020))
-            .border(0.75.dp, Color(0x668D9BFF), capsuleShape)
-            .padding(horizontal = 10.dp * safeScale, vertical = 6.dp * safeScale),
+            .graphicsLayer {
+                shape = capsuleShape
+                clip = true
+                shadowElevation = 10.dp.toPx()
+                ambientShadowColor = Color(0xFF536DFF).copy(alpha = 0.22f)
+                spotShadowColor = Color(0xFF536DFF).copy(alpha = 0.18f)
+            }
+            .background(
+                Brush.linearGradient(
+                    listOf(
+                        Color(0xE61B2944),
+                        Color(0xD90A1224),
+                        Color(0xE61A1B35)
+                    )
+                )
+            )
+            .border(
+                width = 0.9.dp,
+                brush = Brush.linearGradient(
+                    listOf(
+                        Color(0xA6FFFFFF),
+                        Color(0x665C83FF),
+                        Color(0x5538D8D0)
+                    )
+                ),
+                shape = capsuleShape
+            )
+            .padding(horizontal = 11.dp * safeScale, vertical = 6.dp * safeScale),
         horizontalArrangement = Arrangement.spacedBy(7.dp * safeScale),
         verticalAlignment = Alignment.CenterVertically
     ) {
