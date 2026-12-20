@@ -1,6 +1,10 @@
 package com.sbro.emucorex.ui.common
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -397,9 +401,31 @@ private fun StyledDialogScaffold(
             Surface(
                 modifier = modifier
                     .fillMaxWidth(dialogWidthFraction)
-                    .widthIn(max = dialogMaxWidth),
+                    .widthIn(max = dialogMaxWidth)
+                    .clip(shape)
+                    .background(
+                        Brush.linearGradient(
+                            listOf(
+                                containerColor.copy(alpha = 0.96f),
+                                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.88f),
+                                MaterialTheme.colorScheme.primary.copy(alpha = 0.055f)
+                            )
+                        ),
+                        shape
+                    )
+                    .border(
+                        1.dp,
+                        Brush.linearGradient(
+                            listOf(
+                                MaterialTheme.colorScheme.onSurface.copy(alpha = 0.18f),
+                                MaterialTheme.colorScheme.outline.copy(alpha = 0.42f),
+                                MaterialTheme.colorScheme.primary.copy(alpha = 0.24f)
+                            )
+                        ),
+                        shape
+                    ),
                 shape = shape,
-                color = containerColor
+                color = Color.Transparent
             ) {
                 Column(
                     modifier = Modifier
