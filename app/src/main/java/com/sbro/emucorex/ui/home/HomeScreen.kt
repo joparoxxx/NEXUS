@@ -1978,9 +1978,13 @@ private fun GameListCard(
                 addFocusTarget = false
             ),
         shape = neonShape(16.dp),
-        color = MaterialTheme.colorScheme.surface,
+        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.82f),
         tonalElevation = 0.dp,
-        shadowElevation = 0.dp
+        shadowElevation = 0.dp,
+        border = BorderStroke(
+            1.dp,
+            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.34f)
+        )
     ) {
         Row(
             modifier = Modifier
