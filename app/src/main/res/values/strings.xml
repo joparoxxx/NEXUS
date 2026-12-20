@@ -884,7 +884,7 @@
     <string name="settings_help_frame_skip">Drops rendered frames when the device cannot keep up. It can make a slow game feel more playable, but animation becomes rougher and frame pacing gets worse, so it should be a last resort rather than a default tweak.</string>
     <string name="settings_help_cheats">Loads enabled cheat patches for the current game. Useful for widescreen, fan fixes, translations, or gameplay cheats, but the wrong patch version can break stability or apply to the wrong release of a game.</string>
     <string name="settings_help_show_fps">Shows a live performance overlay while the game is running. Use it when tuning settings or checking whether a slowdown comes from emulation speed, frame pacing, or the game itself.</string>
-    <string name="settings_help_fps_overlay_mode">Chooses between a simple FPS readout and a more detailed stats panel. Use the compact mode if you just want a quick speed check, or the extended mode when you are actively tuning performance.</string>
+    <string name="settings_help_fps_overlay_mode">Choose the unobtrusive FPS and speed capsule for normal gameplay, or enable advanced diagnostics when troubleshooting performance.</string>
     <string name="settings_help_fps_overlay_position">Places the FPS or stats overlay in one of the four corners. Move it away from touch controls, HUD elements, subtitles, or minimaps so it stays readable without covering important game info.</string>
     <string name="settings_help_gpu_driver">Allows you to select a custom GPU driver package (like Turnip) to replace the default system driver. Custom drivers can significantly improve performance or fix visual glitches in certain games on Snapdragon/Adreno devices. If you experience crashes, revert to the System driver.</string>
     <string name="settings_help_gpu_hardware_profile">Selects the mobile GPU branch used by hardware rendering. Snapdragon keeps the current Adreno path; MediaTek exposes Mali and PowerVR fixes for devices that need those GPU paths.</string>
@@ -931,8 +931,8 @@
     <string name="settings_fps_overlay_scale">Stats text size</string>
     <string name="settings_fps_overlay_scale_value">%1$d%%</string>
     <string name="settings_help_fps_overlay_scale">Changes the text size of both the simple FPS counter and detailed statistics. Larger values also widen the detailed overlay to reduce wrapping.</string>
-    <string name="settings_fps_overlay_metrics">Visible statistics</string>
-    <string name="settings_help_fps_overlay_metrics">Choose the individual values included in the detailed statistics overlay. GPU timing is collected only while the GPU metric is selected.</string>
+    <string name="settings_fps_overlay_metrics">Diagnostic metrics</string>
+    <string name="settings_help_fps_overlay_metrics">Choose which diagnostic values appear in the advanced performance display. These options do not change the compact gameplay capsule.</string>
     <string name="settings_fps_metric_fps">FPS</string>
     <string name="settings_fps_metric_version">Version</string>
     <string name="settings_fps_metric_vps">VPS</string>
@@ -1351,8 +1351,8 @@
     <string name="emulation_hud_gpu_label">GPU</string>
     <string name="emulation_hud_frame_time_label">FT</string>
     <string name="settings_fps_overlay_mode">FPS Overlay Mode</string>
-    <string name="settings_fps_overlay_mode_simple">Simple FPS</string>
-    <string name="settings_fps_overlay_mode_detailed">Statistics</string>
+    <string name="settings_fps_overlay_mode_simple">Compact capsule</string>
+    <string name="settings_fps_overlay_mode_detailed">Advanced diagnostics</string>
 
     <!-- Onboarding -->
     <string name="onboarding_badge">Quick setup</string>
