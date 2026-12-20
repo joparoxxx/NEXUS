@@ -55,6 +55,13 @@ NEXUS is presented as a landscape-first gaming console interface. The redesign i
 - Applied the glass panel to the Game Detail hero artwork container.
 - Added this phase plan to the repository.
 
+### Completion pass — 2026-12-20
+- Updated the shared SettingsSection container to use the NEXUS Liquid Glass panel, so settings groups inherit the same visual language across categories without changing setting values or callbacks.
+- Updated the shared dialog scaffold with a layered glass gradient and rim treatment. This is presentation-only and keeps the existing dialog API, sizing, scrolling, and action callbacks.
+- Confirmed the player status capsule already reads Android battery broadcasts and independently gates Battery percentage and Temperature using the existing metric preferences. The settings metric choices already expose both options; no duplicate preferences were added.
+- Added unit regression coverage for independent battery/temperature metric availability, opt-in defaults, and mask sanitization.
+- Confirmed the Android build workflow remains manual-only (`workflow_dispatch`). No workflow was started.
+
 ### Not yet accepted / still pending
 - Full navigation and home/library information architecture redesign.
 - Game detail metadata, launch action and media sections redesign.
