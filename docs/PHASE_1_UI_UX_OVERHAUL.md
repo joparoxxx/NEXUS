@@ -76,7 +76,7 @@ NEXUS is presented as a landscape-first gaming console interface. The redesign i
 - Rebuilt the pause-menu container surfaces for Sidebar, Dashboard, Command Center, and Compact layouts with the shared glass panel. Added a configurable internal inset so full-bleed layouts retain their original dimensions and scroll padding.
 - Refined vertical and horizontal tab navigation selection/focus treatments and converted the reusable in-game setting toggle cards to translucent gradient glass while retaining click, long-press reset, switch, and gamepad focus behavior.
 - Updated HUD visibility logic so explicitly enabled Battery or Temperature metrics can keep the capsule visible in Advanced mode even when the emulator diagnostic text is temporarily blank.
-- This is the first P1.4 visual pass, not phase acceptance. The complete pause-menu tab/content hierarchy and player interaction behavior still require review; no build, device test, or APK validation is claimed.
+- P1.4 visual implementation is complete across the player capsule, pause-menu shells, navigation, session save surfaces and reusable setting controls. Acceptance remains pending until build, dark/light rendering, gameplay obstruction, touch, keyboard and gamepad behavior are verified; no build, device test, or APK validation is claimed.
 
 ### P1.0–P1.3 continuation — 2026-12-20
 - P1.0: refined shared glass tokens and added an adaptive top-edge sheen with contrast tuned against the active light/dark color scheme.
@@ -89,7 +89,7 @@ NEXUS is presented as a landscape-first gaming console interface. The redesign i
 - Complete home/library information architecture, discovery/filter/sort states and app-shell navigation/focus redesign.
 - Complete game-detail metadata, launch/resume hierarchy and media/secondary-action redesign.
 - Finish Settings information architecture and migrate remaining nested settings/control screens; the existing 15 categories and Light/Dark modes are present, but visual and interaction parity is not yet accepted.
-- Finish the player pause-menu tab/content hierarchy and capsule obstruction/configuration review; the capsule and pause-menu identity header have received the first Liquid Glass pass, but device verification is still pending.
+- P1.4 implementation is complete; capsule obstruction, metric visibility, pause-menu layout variants and player interaction behavior still require device verification.
 - Migrate remaining secondary screens (including achievements, cheats, controls editor, hub/store, texture manager, game database, supported formats, feedback and project screens) to the shared visual system.
 - Dark/Light visual QA across supported landscape aspect ratios, touch, keyboard/mouse and gamepad navigation.
 - Build, unit-test and APK validation. No successful validation is claimed for these commits.
