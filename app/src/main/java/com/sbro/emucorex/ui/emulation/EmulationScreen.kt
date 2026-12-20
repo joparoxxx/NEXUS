@@ -8380,84 +8380,90 @@ private fun SystemPerformanceHud(
     fontScale: Float,
     metricsMask: Int
 ) {
-    val safeScale = fontScale.coerceIn(0.75f, 2f)
-    val lines = remember(text, metricsMask, fixedHeaderLine) {
-        buildPerformanceOverlayLayout(text, metricsMask, fixedHeaderLine)
+    // Keep the gameplay HUD glanceable: the capsule exposes only the two
+    // values players need most often. Detailed metrics remain available in
+    // the existing performance settings/monitoring flow.
+    val safeScale = fontScale.coerceIn(0.75f, 1.25f)
+    val fpsValue = remember(text, metricsMask, fixedHeaderLine) {
+        Regex("""FPS:\\s*([0-9]+(?:\\.[0-9]+)?)""")
+            .find(text)
+            ?.groupValues
+            ?.getOrNull(1)
+            ?.toFloatOrNull()
     }
-    val mainLines = lines.mainLines
-    val bottomLines = lines.bottomLines
-    val mainText = remember(mainLines) {
-        if (mainLines.isEmpty()) "" else mainLines.joinToString("\n")
+    val speedColor = when {
+        speedPercent < 90f -> Color(0xFFFF626B)
+        speedPercent < 99f -> Color(0xFFFFC45C)
+        speedPercent <= 101f -> Color(0xFF7CFF9B)
+        speedPercent <= 110f -> Color(0xFFB5F078)
+        else -> Color(0xFF63D9FF)
     }
-    val bottomText = remember(bottomLines) {
-        if (bottomLines.isEmpty()) "" else bottomLines.joinToString("\n")
-    }
-    val baseLabelStyle = MaterialTheme.typography.labelMedium
-    val mainStyle = remember(baseLabelStyle, safeScale) {
-        baseLabelStyle.copy(
-            fontFamily = FontFamily.Monospace,
-            fontWeight = FontWeight.Bold,
-            fontSize = 10.sp * safeScale,
-            lineHeight = 13.sp * safeScale,
-            letterSpacing = 0.sp,
-            shadow = PerformanceShadow
-        )
-    }
-    val bottomStyle = remember(baseLabelStyle, safeScale) {
-        baseLabelStyle.copy(
-            fontFamily = FontFamily.Monospace,
-            fontWeight = FontWeight.Medium,
-            fontSize = 8.5.sp * safeScale,
-            lineHeight = 11.sp * safeScale,
-            letterSpacing = 0.sp,
-            shadow = PerformanceShadow
-        )
-    }
-    val textAlign = if (isRightCorner) TextAlign.End else TextAlign.Start
-    val panelShape = RoundedCornerShape(12.dp)
-    Column(
+    val capsuleShape = RoundedCornerShape(999.dp)
+    Row(
         modifier = Modifier
-            .widthIn(min = 132.dp, max = 252.dp * safeScale.coerceAtMost(1.5f))
-            .clip(panelShape)
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(
-                        Color(0xD9141A2A),
-                        Color(0xB80A0E18)
-                    )
-                )
-            )
+            .clip(capsuleShape)
+            .background(Color(0xB90A1020))
             .border(
                 width = 0.75.dp,
-                color = Color(0x667F8CFF),
-                shape = panelShape
+                color = Color(0x668D9BFF),
+                shape = capsuleShape
             )
-            .padding(horizontal = 8.dp * safeScale, vertical = 6.dp * safeScale),
-        verticalArrangement = Arrangement.spacedBy(1.dp * safeScale)
+            .padding(horizontal = 10.dp * safeScale, vertical = 6.dp * safeScale),
+        horizontalArrangement = Arrangement.spacedBy(7.dp * safeScale),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        if (mainText.isNotEmpty()) {
-            Text(
-                text = buildPerformanceAnnotatedText(mainText, speedPercent),
-                modifier = Modifier.fillMaxWidth(),
-                style = mainStyle,
-                color = Color.White.copy(alpha = 0.97f),
-                textAlign = textAlign,
-                softWrap = true
-            )
-        }
-        if (bottomText.isNotEmpty()) {
-            if (mainText.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(4.dp * safeScale))
-            }
-            Text(
-                text = buildPerformanceAnnotatedText(bottomText, speedPercent),
-                modifier = Modifier.fillMaxWidth(),
-                style = bottomStyle,
-                color = Color.White.copy(alpha = 0.97f),
-                textAlign = textAlign,
-                softWrap = true
-            )
-        }
+        Box(
+            modifier = Modifier
+                .size(6.dp * safeScale)
+                .clip(RoundedCornerShape(50))
+                .background(speedColor)
+        )
+        Text(
+            text = "FPS",
+            style = MaterialTheme.typography.labelSmall.copy(
+                fontWeight = FontWeight.Bold,
+                fontSize = 9.sp * safeScale,
+                letterSpacing = 0.35.sp
+            ),
+            color = Color.White.copy(alpha = 0.68f),
+            maxLines = 1
+        )
+        Text(
+            text = fpsValue?.let { it.roundToInt().toString() } ?: "—",
+            style = MaterialTheme.typography.labelMedium.copy(
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = 11.sp * safeScale,
+                fontFamily = FontFamily.Monospace
+            ),
+            color = Color.White,
+            maxLines = 1
+        )
+        Box(
+            modifier = Modifier
+                .width(1.dp)
+                .height(12.dp * safeScale)
+                .background(Color.White.copy(alpha = 0.22f))
+        )
+        Text(
+            text = "SPEED",
+            style = MaterialTheme.typography.labelSmall.copy(
+                fontWeight = FontWeight.Bold,
+                fontSize = 9.sp * safeScale,
+                letterSpacing = 0.35.sp
+            ),
+            color = Color.White.copy(alpha = 0.68f),
+            maxLines = 1
+        )
+        Text(
+            text = "${speedPercent.roundToInt()}%",
+            style = MaterialTheme.typography.labelMedium.copy(
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = 11.sp * safeScale,
+                fontFamily = FontFamily.Monospace
+            ),
+            color = speedColor,
+            maxLines = 1
+        )
     }
 }
 
