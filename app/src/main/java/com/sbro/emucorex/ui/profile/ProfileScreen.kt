@@ -1589,7 +1589,7 @@ private fun ProfileFeatureDialog(
 ) {
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         NexusGlassPanel(
-            modifier = Modifier.widthIn(max = 620.dp).fillMaxWidth().padding(20.dp),
+            modifier = Modifier.widthIn(max = 620.dp).fillMaxWidth().padding(20.dp).heightIn(max = 720.dp),
             emphasized = false
         ) {
             Column(
