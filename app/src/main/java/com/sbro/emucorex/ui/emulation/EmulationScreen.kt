@@ -3,6 +3,9 @@ package com.sbro.emucorex.ui.emulation
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Context
+import android.content.BroadcastReceiver
+import android.content.Intent
+import android.content.IntentFilter
 import android.content.ContextWrapper
 import android.content.pm.ActivityInfo
 import android.graphics.PixelFormat
@@ -118,6 +121,7 @@ import com.sbro.emucorex.ui.theme.style.Switch
 import androidx.compose.material3.Text
 import com.sbro.emucorex.ui.theme.style.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.awaitDispose
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -8373,6 +8377,33 @@ private fun SystemPerformanceHud(
     fontScale: Float,
     metricsMask: Int
 ) {
+    val context = LocalContext.current
+    val batteryReadings by produceState(initialValue = Pair<Int?, Float?>(null, null), context) {
+        fun readBattery(intent: Intent): Pair<Int?, Float?> {
+            val level = intent.getIntExtra(android.os.BatteryManager.EXTRA_LEVEL, -1)
+            val scale = intent.getIntExtra(android.os.BatteryManager.EXTRA_SCALE, -1)
+            val percentage = if (level >= 0 && scale > 0) {
+                ((level * 100f) / scale).roundToInt().coerceIn(0, 100)
+            } else null
+            val rawTemperature = intent.getIntExtra(android.os.BatteryManager.EXTRA_TEMPERATURE, Int.MIN_VALUE)
+            val temperature = rawTemperature.takeIf { it != Int.MIN_VALUE }?.div(10f)
+            return percentage to temperature
+        }
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(receiverContext: Context?, intent: Intent?) {
+                intent?.let { value = readBattery(it) }
+            }
+        }
+        val filter = IntentFilter(Intent.ACTION_BATTERY_CHANGED)
+        val stickyIntent = if (Build.VERSION.SDK_INT >= 33) {
+            context.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED)
+        } else {
+            @Suppress("DEPRECATION")
+            context.registerReceiver(receiver, filter)
+        }
+        stickyIntent?.let { value = readBattery(it) }
+        awaitDispose { runCatching { context.unregisterReceiver(receiver) } }
+    }
     val safeScale = fontScale.coerceIn(0.75f, 1.25f)
     val speedColor = when {
         speedPercent < 90f -> Color(0xFFFF626B)
@@ -8381,7 +8412,7 @@ private fun SystemPerformanceHud(
         speedPercent <= 110f -> Color(0xFFB5F078)
         else -> Color(0xFF63D9FF)
     }
-    val metricValues = remember(fps, speedPercent, text, fixedHeaderLine, metricsMask) {
+    val metricValues = remember(fps, speedPercent, text, fixedHeaderLine, metricsMask, batteryReadings) {
         val lines = text.lines()
         fun findValue(pattern: Regex): String? = lines.firstNotNullOfOrNull { line ->
             pattern.find(line)?.groupValues?.getOrNull(1)?.trim()?.takeIf(String::isNotEmpty)
@@ -8395,6 +8426,12 @@ private fun SystemPerformanceHud(
             }
             if (PerformanceOverlayMetrics.isEnabled(metricsMask, PerformanceOverlayMetrics.SPEED)) {
                 add("SPEED" to "${speedPercent.roundToInt()}%")
+            }
+            if (PerformanceOverlayMetrics.isEnabled(metricsMask, PerformanceOverlayMetrics.BATTERY)) {
+                batteryReadings.first?.let { add("BATTERY" to "${it}%") }
+            }
+            if (PerformanceOverlayMetrics.isEnabled(metricsMask, PerformanceOverlayMetrics.TEMPERATURE)) {
+                batteryReadings.second?.let { add("TEMP" to String.format(java.util.Locale.US, "%.1f°C", it)) }
             }
             val patterns = listOf(
                 PerformanceOverlayMetrics.TARGET to ("TARGET" to Regex("""Target:\s*([^|\n]+)""")),
