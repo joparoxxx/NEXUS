@@ -73,6 +73,9 @@ NEXUS is presented as a landscape-first gaming console interface. The redesign i
 - The capsule continues to source battery percentage and battery temperature from Android battery broadcasts and displays them only when their individual metric bits are enabled. Existing FPS/VPS/speed and optional diagnostic metrics remain preference-driven.
 - Replaced the pause-menu game identity header surface with the shared emphasized `NexusGlassPanel`, retaining cover art, title, play-time badge, menu navigation, save/load actions, and all existing callbacks.
 - Migrated the Session tab's save-state and auto-save panels to the shared glass surface without changing slot selection, preview, restore, or autosave callbacks.
+- Rebuilt the pause-menu container surfaces for Sidebar, Dashboard, Command Center, and Compact layouts with the shared glass panel. Added a configurable internal inset so full-bleed layouts retain their original dimensions and scroll padding.
+- Refined vertical and horizontal tab navigation selection/focus treatments and converted the reusable in-game setting toggle cards to translucent gradient glass while retaining click, long-press reset, switch, and gamepad focus behavior.
+- Updated HUD visibility logic so explicitly enabled Battery or Temperature metrics can keep the capsule visible in Advanced mode even when the emulator diagnostic text is temporarily blank.
 - This is the first P1.4 visual pass, not phase acceptance. The complete pause-menu tab/content hierarchy and player interaction behavior still require review; no build, device test, or APK validation is claimed.
 
 ### P1.0–P1.3 continuation — 2026-12-20
