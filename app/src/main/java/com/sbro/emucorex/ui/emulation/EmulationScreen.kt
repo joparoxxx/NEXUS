@@ -8385,7 +8385,7 @@ private fun SystemPerformanceHud(
     // the existing performance settings/monitoring flow.
     val safeScale = fontScale.coerceIn(0.75f, 1.25f)
     val fpsValue = remember(text, metricsMask, fixedHeaderLine) {
-        Regex("""FPS:\\s*([0-9]+(?:\\.[0-9]+)?)""")
+        Regex("""FPS:\s*([0-9]+(?:\.[0-9]+)?)""")
             .find(text)
             ?.groupValues
             ?.getOrNull(1)
