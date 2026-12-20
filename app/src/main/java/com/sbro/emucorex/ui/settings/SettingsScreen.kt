@@ -201,8 +201,6 @@ import com.sbro.emucorex.data.AppPreferences
 import com.sbro.emucorex.data.UiSoundKind
 import com.sbro.emucorex.data.UiSoundPresets
 import com.sbro.emucorex.data.UiSoundSettings
-import com.sbro.emucorex.data.AppPreferences.Companion.FPS_OVERLAY_MODE_DETAILED
-import com.sbro.emucorex.data.AppPreferences.Companion.FPS_OVERLAY_MODE_SIMPLE
 import com.sbro.emucorex.data.CheatRepository
 import com.sbro.emucorex.data.CoverArtRepository
 import com.sbro.emucorex.data.CustomThemeConfig
@@ -2890,17 +2888,6 @@ private fun SettingsContent(
                             onCheckedChange = viewModel::setShowFps,
                             helpText = stringResource(R.string.settings_help_show_fps),
                             onResetToDefault = { viewModel.setShowFps(defaults.showFps) }
-                        )
-                        ChoiceSection(
-                            title = stringResource(R.string.settings_fps_overlay_mode),
-                            options = listOf(
-                                FPS_OVERLAY_MODE_SIMPLE to stringResource(R.string.settings_fps_overlay_mode_simple),
-                                FPS_OVERLAY_MODE_DETAILED to stringResource(R.string.settings_fps_overlay_mode_detailed)
-                            ),
-                            selectedValue = uiState.fpsOverlayMode,
-                            onSelect = viewModel::setFpsOverlayMode,
-                            helpText = stringResource(R.string.settings_help_fps_overlay_mode),
-                            onResetToDefault = { viewModel.setFpsOverlayMode(defaults.fpsOverlayMode) }
                         )
                         // Live preview mirrors the compact in-game performance capsule.
                         Surface(
