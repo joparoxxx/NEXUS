@@ -1,5 +1,7 @@
 package com.sbro.emucorex.ui.detail
 
+import com.sbro.emucorex.ui.theme.NexusGlassPanel
+
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.ContentValues
@@ -214,25 +216,32 @@ fun GameDetailScreen(
         } else {
             val title = catalog.name
 
-            Box(
+            NexusGlassPanel(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .widthIn(max = if (isLandscape) 820.dp else Dp.Unspecified)
+                    .align(Alignment.CenterHorizontally)
                     .padding(horizontal = horizontalInset),
-                contentAlignment = Alignment.Center
+                emphasized = true
             ) {
                 Box(
-                    modifier = Modifier
-                        .fillMaxWidth(if (isLandscape) 0.4f else 1f)
-                        .widthIn(max = heroMaxWidth)
-                        .aspectRatio(2f / 3f)
-                        .clip(neonShape(28.dp))
+                    modifier = Modifier.fillMaxWidth(),
+                    contentAlignment = Alignment.Center
                 ) {
-                    GameCoverArt(
-                        coverPath = heroImage,
-                        fallbackTitle = title,
-                        modifier = Modifier.fillMaxSize(),
-                        contentScale = ContentScale.FillHeight
-                    )
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth(if (isLandscape) 0.4f else 1f)
+                            .widthIn(max = heroMaxWidth)
+                            .aspectRatio(2f / 3f)
+                            .clip(neonShape(28.dp))
+                    ) {
+                        GameCoverArt(
+                            coverPath = heroImage,
+                            fallbackTitle = title,
+                            modifier = Modifier.fillMaxSize(),
+                            contentScale = ContentScale.FillHeight
+                        )
+                    }
                 }
             }
 
