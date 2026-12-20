@@ -8397,21 +8397,21 @@ private fun SystemPerformanceHud(
                 add("SPEED" to "${speedPercent.roundToInt()}%")
             }
             val patterns = listOf(
-                PerformanceOverlayMetrics.TARGET to ("TARGET" to Regex("""Target:\s*([^|\\n]+)""")),
-                PerformanceOverlayMetrics.RENDERER to ("GPU" to Regex("""(?:Renderer|GPU):\s*([^|\\n]+)""")),
-                PerformanceOverlayMetrics.AUDIO to ("AUDIO" to Regex("""Audio:\s*([^|\\n]+)""")),
-                PerformanceOverlayMetrics.VRAM to ("VRAM" to Regex("""VRAM:\s*([^|\\n]+)""")),
-                PerformanceOverlayMetrics.FRAME_TIME to ("FRAME" to Regex("""Frame:\s*([^\\n]+)""")),
-                PerformanceOverlayMetrics.QUEUE to ("QUEUE" to Regex("""(?:GS )?Queue:\s*([^|\\n]+)""")),
-                PerformanceOverlayMetrics.RESOLUTION to ("RES" to Regex("""Res(?:olution)?:\s*([^|\\n]+)""")),
-                PerformanceOverlayMetrics.HOST_CPU to ("CPU" to Regex("""CPU:\s*([^|\\n]+)""")),
-                PerformanceOverlayMetrics.HOST_GPU to ("GPU" to Regex("""GPU:\s*([^|\\n]+)""")),
-                PerformanceOverlayMetrics.DRIVER to ("DRIVER" to Regex("""Driver:\s*([^|\\n]+)""")),
-                PerformanceOverlayMetrics.EE to ("EE" to Regex("""EE:\s*([^|\\n]+)""")),
-                PerformanceOverlayMetrics.GS to ("GS" to Regex("""GS:\s*([^|\\n]+)""")),
-                PerformanceOverlayMetrics.VU to ("VU" to Regex("""VU:\s*([^|\\n]+)""")),
-                PerformanceOverlayMetrics.IOP to ("IOP" to Regex("""IOP:\s*([^|\\n]+)""")),
-                PerformanceOverlayMetrics.SOFTWARE_THREADS to ("THREADS" to Regex("""SW-[^:]*:\s*([^|\\n]+)"""))
+                PerformanceOverlayMetrics.TARGET to ("TARGET" to Regex("""Target:\s*([^|\n]+)""")),
+                PerformanceOverlayMetrics.RENDERER to ("GPU" to Regex("""(?:Renderer|GPU):\s*([^|\n]+)""")),
+                PerformanceOverlayMetrics.AUDIO to ("AUDIO" to Regex("""Audio:\s*([^|\n]+)""")),
+                PerformanceOverlayMetrics.VRAM to ("VRAM" to Regex("""VRAM:\s*([^|\n]+)""")),
+                PerformanceOverlayMetrics.FRAME_TIME to ("FRAME" to Regex("""Frame:\s*([^\n]+)""")),
+                PerformanceOverlayMetrics.QUEUE to ("QUEUE" to Regex("""(?:GS )?Queue:\s*([^|\n]+)""")),
+                PerformanceOverlayMetrics.RESOLUTION to ("RES" to Regex("""Res(?:olution)?:\s*([^|\n]+)""")),
+                PerformanceOverlayMetrics.HOST_CPU to ("CPU" to Regex("""CPU:\s*([^|\n]+)""")),
+                PerformanceOverlayMetrics.HOST_GPU to ("GPU" to Regex("""GPU:\s*([^|\n]+)""")),
+                PerformanceOverlayMetrics.DRIVER to ("DRIVER" to Regex("""Driver:\s*([^|\n]+)""")),
+                PerformanceOverlayMetrics.EE to ("EE" to Regex("""EE:\s*([^|\n]+)""")),
+                PerformanceOverlayMetrics.GS to ("GS" to Regex("""GS:\s*([^|\n]+)""")),
+                PerformanceOverlayMetrics.VU to ("VU" to Regex("""VU:\s*([^|\n]+)""")),
+                PerformanceOverlayMetrics.IOP to ("IOP" to Regex("""IOP:\s*([^|\n]+)""")),
+                PerformanceOverlayMetrics.SOFTWARE_THREADS to ("THREADS" to Regex("""SW-[^:]*:\s*([^|\n]+)"""))
             )
             patterns.forEach { (metric, entry) ->
                 if (PerformanceOverlayMetrics.isEnabled(metricsMask, metric)) {
