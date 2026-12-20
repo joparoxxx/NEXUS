@@ -6681,7 +6681,8 @@ private fun GameMenuLayoutHost(
                     modifier = Modifier
                         .fillMaxWidth(0.94f)
                         .fillMaxHeight(),
-                    emphasized = true
+                    emphasized = true,
+                    contentPadding = 0.dp
                 ) {
                     Row(modifier = Modifier.fillMaxSize()) {
                         GameMenuVerticalNavigation(
@@ -6720,7 +6721,8 @@ private fun GameMenuLayoutHost(
                     modifier = Modifier
                         .fillMaxWidth(0.96f)
                         .fillMaxHeight(),
-                    emphasized = true
+                    emphasized = true,
+                    contentPadding = 0.dp
                 ) {
                     Column(modifier = Modifier.fillMaxSize()) {
                         GameMenuHorizontalNavigation(
@@ -6797,7 +6799,8 @@ private fun GameMenuContentSurface(
     content: LazyListScope.() -> Unit
 ) {
     NexusGlassPanel(
-        modifier = modifier
+        modifier = modifier,
+        contentPadding = 0.dp
     ) {
         GameMenuContentColumn(
             listState = listState,
@@ -6898,7 +6901,8 @@ private fun GameMenuVerticalNavigation(
 ) {
     NexusGlassPanel(
         modifier = modifier,
-        emphasized = false
+        emphasized = false,
+        contentPadding = 0.dp
     ) {
         val railScrollState = rememberScrollState()
         Column(
