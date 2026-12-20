@@ -71,6 +71,12 @@ NEXUS is an independently maintained Android PlayStation 2 emulation platform bu
 - [x] Refine shared glass surfaces with layered specular highlights, subtle violet/cyan edge tint, fine inner outlines, and restrained elevation.
 - [x] Refine AERO buttons with a brighter glass gradient, reflective edge treatment, and pressed-state adjustment.
 - [x] Confirm Home, Game Details, Settings, and Emulation screens use the shared styled Surface/Button wrappers; their existing layouts and emulator input/rendering paths remain intact.
+- [x] Enforce landscape orientation on the main app activity and ignore legacy portrait/auto preference changes for the NEXUS shell.
+- [ ] Replace the inherited screen compositions with a purpose-built NEXUS console dashboard: Home, Library, Game Details, Settings, and gameplay overlay; do not treat wrapper styling as a completed redesign.
+- [ ] Apply distinct Dark and Light Liquid Glass palettes with violet/cyan gamer accents, accessible contrast, and consistent component states.
+- [ ] Rework primary navigation, featured-game presentation, recently played/library browsing, game actions, and settings information hierarchy for landscape layouts.
+- [ ] Preserve existing emulator launch, save-state, memory-card, controller, and gameplay rendering paths while replacing presentation layers.
+- [ ] Validate layouts at multiple landscape aspect ratios and verify controller/focus navigation.
 - [ ] Run a manual build and visual/performance pass on device before considering Liquid Glass polish complete.
 - [x] Define explicit display-medium and display-small typography roles; migrate Home library section spacing and Game Details horizontal inset to shared NEXUS spacing tokens.
 - [x] Migrate the primary Settings screen inset spacing and in-game menu section spacing to shared NEXUS tokens.
