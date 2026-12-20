@@ -1109,18 +1109,14 @@ private fun DetailSourceCard(
     text: String,
     modifier: Modifier = Modifier
 ) {
-    Surface(
+    NexusGlassPanel(
         modifier = modifier.fillMaxWidth(),
-        shape = neonShape(16.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f),
-        tonalElevation = 0.dp,
-        shadowElevation = 0.dp
+        emphasized = false
     ) {
         Text(
             text = text,
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp)
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }
