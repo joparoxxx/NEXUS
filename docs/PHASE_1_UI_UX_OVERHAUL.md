@@ -69,12 +69,12 @@ NEXUS is presented as a landscape-first gaming console interface. The redesign i
 - P1.7 is **not passed**: this session has no GitHub Actions dispatch capability and no successful Gradle build/test/APK result is available. Device-level dark/light, aspect-ratio, touch, keyboard and gamepad regression still requires validation.
 
 ### Not yet accepted / still pending
-- Full navigation and home/library information architecture redesign.
-- Game detail metadata, launch action and media sections redesign.
-- Full Settings category/tab and control redesign.
-- Player pause menu and status capsule redesign.
-- Remaining secondary screens, dialogs and onboarding.
-- Dark/Light visual QA on actual devices.
+- Complete home/library information architecture, discovery/filter/sort states and app-shell navigation/focus redesign.
+- Complete game-detail metadata, launch/resume hierarchy and media/secondary-action redesign.
+- Finish Settings information architecture and migrate remaining nested settings/control screens; the existing 15 categories and Light/Dark modes are present, but visual and interaction parity is not yet accepted.
+- Finish the player pause-menu and capsule presentation/configuration pass; existing battery and temperature metric sources/options are present, but capsule layout and obstruction behavior still need device verification.
+- Migrate remaining secondary screens (including achievements, cheats, controls editor, hub/store, texture manager, game database, supported formats, feedback and project screens) to the shared visual system.
+- Dark/Light visual QA across supported landscape aspect ratios, touch, keyboard/mouse and gamepad navigation.
 - Build, unit-test and APK validation. No successful validation is claimed for these commits.
 
 The current work is a first integrated design-system pass, not Phase 1 completion. Phase 1 remains open until all remaining screen groups are migrated and the manual validation workflow passes.
