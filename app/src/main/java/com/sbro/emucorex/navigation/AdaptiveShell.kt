@@ -98,6 +98,7 @@ import com.sbro.emucorex.core.TvUiMetrics
 import com.sbro.emucorex.data.AppPreferences
 import com.sbro.emucorex.data.DrawerItemId
 import com.sbro.emucorex.data.DrawerVisualStyle
+import com.sbro.emucorex.ui.theme.NexusGlassPanel
 import com.sbro.emucorex.ui.common.ProvideGamepadMenuAction
 import com.sbro.emucorex.ui.common.rememberDebouncedClick
 import com.sbro.emucorex.ui.common.appStatusBarTopPadding
@@ -497,7 +498,7 @@ private fun CompactAdaptiveShell(
                     DrawerVisualStyle.CLASSIC -> neonShapeCorners(topEnd = 30.dp, bottomEnd = 30.dp)
                 },
                 drawerContainerColor = when (drawerVisualStyle) {
-                    DrawerVisualStyle.GLASS -> MaterialTheme.colorScheme.surface.copy(alpha = 0.88f)
+                    DrawerVisualStyle.GLASS -> MaterialTheme.colorScheme.surface.copy(alpha = 0.78f)
                     DrawerVisualStyle.CONSOLE -> MaterialTheme.colorScheme.surfaceContainerLowest
                     else -> MaterialTheme.colorScheme.surface
                 },
@@ -984,7 +985,14 @@ private fun SideNavigation(
     }
 
     CompositionLocalProvider(LocalDrawerVisualStyle provides drawerVisualStyle) {
-        if (wrapInSurface) {
+        if (wrapInSurface && drawerVisualStyle == DrawerVisualStyle.GLASS) {
+            NexusGlassPanel(
+                modifier = Modifier.fillMaxHeight(),
+                emphasized = true
+            ) {
+                content()
+            }
+        } else if (wrapInSurface) {
             Surface(
                 modifier = Modifier.fillMaxHeight(),
                 shape = when (drawerVisualStyle) {
@@ -1024,10 +1032,10 @@ private fun ShellAction(
     }
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused by interactionSource.collectIsFocusedAsState()
-    val border = if (isFocused) {
-        BorderStroke(2.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.95f))
-    } else {
-        BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f))
+    val border = when {
+        isFocused -> BorderStroke(2.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.95f))
+        selected -> BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.52f))
+        else -> BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f))
     }
     Surface(
         modifier = modifier
