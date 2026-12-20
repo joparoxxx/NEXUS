@@ -6677,14 +6677,11 @@ private fun GameMenuLayoutHost(
                     .padding(end = rightInset, top = 16.dp, bottom = 16.dp),
                 contentAlignment = Alignment.Center
             ) {
-                Surface(
+                NexusGlassPanel(
                     modifier = Modifier
                         .fillMaxWidth(0.94f)
                         .fillMaxHeight(),
-                    shape = neonShape(24.dp),
-                    color = MaterialTheme.colorScheme.surface,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)),
-                    shadowElevation = 12.dp
+                    emphasized = true
                 ) {
                     Row(modifier = Modifier.fillMaxSize()) {
                         GameMenuVerticalNavigation(
@@ -6719,14 +6716,11 @@ private fun GameMenuLayoutHost(
                     .padding(end = rightInset, top = 16.dp, bottom = 16.dp),
                 contentAlignment = Alignment.BottomCenter
             ) {
-                Surface(
+                NexusGlassPanel(
                     modifier = Modifier
                         .fillMaxWidth(0.96f)
                         .fillMaxHeight(),
-                    shape = neonShapeCorners(topStart = 30.dp, topEnd = 30.dp, bottomStart = 18.dp, bottomEnd = 18.dp),
-                    color = MaterialTheme.colorScheme.surface,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.50f)),
-                    shadowElevation = 14.dp
+                    emphasized = true
                 ) {
                     Column(modifier = Modifier.fillMaxSize()) {
                         GameMenuHorizontalNavigation(
@@ -6759,14 +6753,11 @@ private fun GameMenuLayoutHost(
                     .padding(end = 12.dp + rightInset, top = 16.dp, bottom = 16.dp),
                 contentAlignment = Alignment.CenterEnd
             ) {
-                Surface(
+                NexusGlassPanel(
                     modifier = Modifier
                         .fillMaxHeight()
                         .widthIn(min = 300.dp, max = 352.dp),
-                    shape = neonShape(18.dp),
-                    color = MaterialTheme.colorScheme.surface,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)),
-                    shadowElevation = 10.dp
+                    emphasized = true
                 ) {
                     Column(modifier = Modifier.fillMaxSize()) {
                         GameMenuHorizontalNavigation(
@@ -6805,11 +6796,8 @@ private fun GameMenuContentSurface(
     sectionSpacing: Dp,
     content: LazyListScope.() -> Unit
 ) {
-    Surface(
-        modifier = modifier,
-        shape = shape,
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f))
+    NexusGlassPanel(
+        modifier = modifier
     ) {
         GameMenuContentColumn(
             listState = listState,
@@ -6908,15 +6896,9 @@ private fun GameMenuVerticalNavigation(
     onSelectTab: (EmulationMenuTab) -> Unit,
     onClose: () -> Unit
 ) {
-    Surface(
+    NexusGlassPanel(
         modifier = modifier,
-            shape = if (showLabels) neonShapeCorners(topStart = 24.dp, bottomStart = 24.dp) else neonShape(24.dp),
-        color = if (showLabels) {
-            MaterialTheme.colorScheme.surfaceContainerLow
-        } else {
-            MaterialTheme.colorScheme.surface
-        },
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.48f))
+        emphasized = false
     ) {
         val railScrollState = rememberScrollState()
         Column(
