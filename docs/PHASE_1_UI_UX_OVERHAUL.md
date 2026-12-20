@@ -68,6 +68,12 @@ NEXUS is presented as a landscape-first gaming console interface. The redesign i
 - P1.7 static checks: confirmed the main Activity declarations remain landscape; both Android validation workflows are manual-only (`workflow_dispatch`); no workflow was triggered. Added unit tests for battery/temperature metric bitmasks and default opt-in behavior.
 - P1.7 is **not passed**: this session has no GitHub Actions dispatch capability and no successful Gradle build/test/APK result is available. Device-level dark/light, aspect-ratio, touch, keyboard and gamepad regression still requires validation.
 
+### P1.4 continuation — 2026-12-20
+- Updated the in-game performance status capsule with a layered Liquid Glass gradient, restrained cool-toned rim, and soft elevation; retained the existing compact pill geometry, corner placement, scaling, animation visibility, and independent metric toggles.
+- The capsule continues to source battery percentage and battery temperature from Android battery broadcasts and displays them only when their individual metric bits are enabled. Existing FPS/VPS/speed and optional diagnostic metrics remain preference-driven.
+- Replaced the pause-menu game identity header surface with the shared emphasized `NexusGlassPanel`, retaining cover art, title, play-time badge, menu navigation, save/load actions, and all existing callbacks.
+- This is the first P1.4 visual pass, not phase acceptance. The complete pause-menu tab/content hierarchy and player interaction behavior still require review; no build, device test, or APK validation is claimed.
+
 ### P1.0–P1.3 continuation — 2026-12-20
 - P1.0: refined shared glass tokens and added an adaptive top-edge sheen with contrast tuned against the active light/dark color scheme.
 - P1.1: redesigned the library search control as an integrated glass input and refined list-card surfaces; existing search, sorting, refresh, view-mode and game actions remain owned by the existing ViewModel/callbacks.
@@ -79,7 +85,7 @@ NEXUS is presented as a landscape-first gaming console interface. The redesign i
 - Complete home/library information architecture, discovery/filter/sort states and app-shell navigation/focus redesign.
 - Complete game-detail metadata, launch/resume hierarchy and media/secondary-action redesign.
 - Finish Settings information architecture and migrate remaining nested settings/control screens; the existing 15 categories and Light/Dark modes are present, but visual and interaction parity is not yet accepted.
-- Finish the player pause-menu and capsule presentation/configuration pass; existing battery and temperature metric sources/options are present, but capsule layout and obstruction behavior still need device verification.
+- Finish the player pause-menu tab/content hierarchy and capsule obstruction/configuration review; the capsule and pause-menu identity header have received the first Liquid Glass pass, but device verification is still pending.
 - Migrate remaining secondary screens (including achievements, cheats, controls editor, hub/store, texture manager, game database, supported formats, feedback and project screens) to the shared visual system.
 - Dark/Light visual QA across supported landscape aspect ratios, touch, keyboard/mouse and gamepad navigation.
 - Build, unit-test and APK validation. No successful validation is claimed for these commits.
