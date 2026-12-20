@@ -1,0 +1,47 @@
+# NEXUS Phase 1 — Complete UI/UX Overhaul
+
+## Product direction
+
+NEXUS is presented as a landscape-first gaming console interface. The redesign is a complete presentation-layer overhaul, not a theme-only conversion. The visual language is Liquid Glass with a restrained gamer/console identity.
+
+## Locked constraints
+
+- Main app remains landscape-only.
+- Provide coherent Dark and Light appearances.
+- Preserve emulator core, native bridge, game launching, save states, memory cards, pause/resume, input handling, and existing integrations.
+- Preserve existing user data and settings unless a deliberate migration is added and tested.
+- Keep AI integration deferred to Phase 6.
+- Work only on `feature/nexus-premium-foundation`; do not merge to `main`.
+- GitHub Actions must remain manual-only. Do not trigger workflows automatically or as part of UI commits.
+
+## Redesign scope
+
+1. **Design system:** color roles, typography, spacing, radii, glass surfaces, borders, elevation, icon sizing, motion and interaction states.
+2. **Application shell:** navigation model, persistent navigation, screen transitions, focus/gamepad behavior, and responsive landscape layout.
+3. **Home and library:** hierarchy, game discovery, search/filter/sort, library cards, empty/loading/error states, and quick actions.
+4. **Game detail:** artwork, metadata, launch/resume actions, per-game entry points, and clear secondary actions.
+5. **Player and in-game overlay:** non-obstructive capsule, readable at a glance, independently configurable metrics including FPS, battery percentage, and device temperature.
+6. **Settings:** reorganized categories, consistent controls, theme selection, and clear descriptions.
+7. **System surfaces:** dialogs, sheets, menus, toasts, onboarding and permission/error states.
+8. **Polish:** animation timing, transitions, haptics where appropriate, accessibility, contrast, touch targets and gamepad navigation.
+
+## Implementation sequence
+
+- **P1.0 — Foundation:** reusable visual tokens and presentation-only components. No emulator behavior changes.
+- **P1.1 — Home/library:** redesign the main landing experience and game library while retaining existing ViewModel actions and state.
+- **P1.2 — App shell/navigation:** unify navigation and screen-level layout.
+- **P1.3 — Game detail and launch surfaces.**
+- **P1.4 — Player, pause menu and status capsule.**
+- **P1.5 — Settings information architecture and control styling.**
+- **P1.6 — Dialogs, sheets, onboarding and remaining screens.**
+- **P1.7 — Regression, accessibility and device verification.**
+
+## Acceptance checks
+
+- Dark and Light themes remain legible and visually consistent.
+- Landscape layout is stable across supported phone/tablet aspect ratios.
+- Existing emulator and persistence flows continue to work.
+- Gamepad navigation and keyboard/mouse input remain usable.
+- Capsule never blocks critical gameplay content and respects per-metric visibility settings.
+- No workflow is triggered by a push; validation runs only by explicit manual dispatch.
+- No merge to `main` without explicit approval.
