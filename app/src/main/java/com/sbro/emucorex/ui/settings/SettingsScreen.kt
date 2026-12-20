@@ -2902,6 +2902,109 @@ private fun SettingsContent(
                             helpText = stringResource(R.string.settings_help_fps_overlay_mode),
                             onResetToDefault = { viewModel.setFpsOverlayMode(defaults.fpsOverlayMode) }
                         )
+                        // Live preview mirrors the compact in-game performance capsule.
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(18.dp),
+                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.22f))
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                                verticalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                Text(
+                                    text = "LIVE PREVIEW",
+                                    style = MaterialTheme.typography.labelSmall.copy(
+                                        fontWeight = FontWeight.Bold,
+                                        letterSpacing = 1.sp
+                                    ),
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(76.dp)
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .background(Color(0xFF171B29)),
+                                    contentAlignment = when (uiState.fpsOverlayCorner) {
+                                        AppPreferences.FPS_OVERLAY_CORNER_TOP_LEFT -> Alignment.TopStart
+                                        AppPreferences.FPS_OVERLAY_CORNER_TOP_RIGHT -> Alignment.TopEnd
+                                        AppPreferences.FPS_OVERLAY_CORNER_BOTTOM_LEFT -> Alignment.BottomStart
+                                        else -> Alignment.BottomEnd
+                                    }
+                                ) {
+                                    val previewScale = (uiState.fpsOverlayScale / 100f).coerceIn(0.75f, 2f)
+                                    Row(
+                                        modifier = Modifier
+                                            .padding(7.dp)
+                                            .clip(RoundedCornerShape(999.dp))
+                                            .background(Color(0xB90A1020))
+                                            .border(
+                                                0.75.dp,
+                                                Color(0x668D9BFF),
+                                                RoundedCornerShape(999.dp)
+                                            )
+                                            .padding(
+                                                horizontal = 10.dp * previewScale,
+                                                vertical = 6.dp * previewScale
+                                            ),
+                                        horizontalArrangement = Arrangement.spacedBy(7.dp * previewScale),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Box(
+                                            Modifier
+                                                .size(6.dp * previewScale)
+                                                .clip(RoundedCornerShape(50))
+                                                .background(Color(0xFF7CFF9B))
+                                        )
+                                        Text(
+                                            "FPS",
+                                            color = Color.White.copy(alpha = 0.68f),
+                                            style = MaterialTheme.typography.labelSmall.copy(
+                                                fontWeight = FontWeight.Bold,
+                                                fontSize = 9.sp * previewScale
+                                            )
+                                        )
+                                        Text(
+                                            "60",
+                                            color = Color.White,
+                                            style = MaterialTheme.typography.labelMedium.copy(
+                                                fontWeight = FontWeight.ExtraBold,
+                                                fontSize = 11.sp * previewScale
+                                            )
+                                        )
+                                        Box(
+                                            Modifier
+                                                .width(1.dp)
+                                                .height(12.dp * previewScale)
+                                                .background(Color.White.copy(alpha = 0.22f))
+                                        )
+                                        Text(
+                                            "SPEED",
+                                            color = Color.White.copy(alpha = 0.68f),
+                                            style = MaterialTheme.typography.labelSmall.copy(
+                                                fontWeight = FontWeight.Bold,
+                                                fontSize = 9.sp * previewScale
+                                            )
+                                        )
+                                        Text(
+                                            "100%",
+                                            color = Color(0xFF7CFF9B),
+                                            style = MaterialTheme.typography.labelMedium.copy(
+                                                fontWeight = FontWeight.ExtraBold,
+                                                fontSize = 11.sp * previewScale
+                                            )
+                                        )
+                                    }
+                                }
+                                Text(
+                                    text = "Preview uses sample values. Position and scale follow your settings.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
                         ChoiceSection(
                             title = stringResource(R.string.settings_fps_overlay_position),
                             options = fpsOverlayCornerOptions(),
