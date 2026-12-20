@@ -7840,6 +7840,10 @@ private fun nativeScalingOptions(): List<Pair<Int, String>> = listOf(
 
 @Composable
 internal fun fpsOverlayMetricOptions(): List<Pair<Int, String>> = listOf(
+    // Device status metrics are placed first so they are immediately visible in the
+    // horizontally scrolling capsule-content chip row.
+    PerformanceOverlayMetrics.BATTERY to "Battery percentage",
+    PerformanceOverlayMetrics.TEMPERATURE to "Battery temperature",
     PerformanceOverlayMetrics.VERSION to stringResource(R.string.settings_fps_metric_version),
     PerformanceOverlayMetrics.FPS to stringResource(R.string.settings_fps_metric_fps),
     PerformanceOverlayMetrics.VPS to stringResource(R.string.settings_fps_metric_vps),
@@ -7859,8 +7863,6 @@ internal fun fpsOverlayMetricOptions(): List<Pair<Int, String>> = listOf(
     PerformanceOverlayMetrics.VU to stringResource(R.string.settings_fps_metric_vu),
     PerformanceOverlayMetrics.IOP to stringResource(R.string.settings_fps_metric_iop),
     PerformanceOverlayMetrics.SOFTWARE_THREADS to stringResource(R.string.settings_fps_metric_software_threads),
-    PerformanceOverlayMetrics.BATTERY to "Battery percentage",
-    PerformanceOverlayMetrics.TEMPERATURE to "Battery temperature"
 )
 
 @Composable
