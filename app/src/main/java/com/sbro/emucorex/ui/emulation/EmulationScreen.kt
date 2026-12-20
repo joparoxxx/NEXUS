@@ -8412,7 +8412,7 @@ private fun SystemPerformanceHud(
         speedPercent <= 110f -> Color(0xFFB5F078)
         else -> Color(0xFF63D9FF)
     }
-    val metricValues = remember(fps, speedPercent, text, fixedHeaderLine, metricsMask, batteryReadings) {
+    val metricValues = remember(fps, speedPercent, text, fixedHeaderLine, metricsMask, batteryReadings.value) {
         val lines = text.lines()
         fun findValue(pattern: Regex): String? = lines.firstNotNullOfOrNull { line ->
             pattern.find(line)?.groupValues?.getOrNull(1)?.trim()?.takeIf(String::isNotEmpty)
@@ -8428,10 +8428,10 @@ private fun SystemPerformanceHud(
                 add("SPEED" to "${speedPercent.roundToInt()}%")
             }
             if (PerformanceOverlayMetrics.isEnabled(metricsMask, PerformanceOverlayMetrics.BATTERY)) {
-                batteryReadings.first?.let { add("BATTERY" to "${it}%") }
+                batteryReadings.value.first?.let { add("BATTERY" to "${it}%") }
             }
             if (PerformanceOverlayMetrics.isEnabled(metricsMask, PerformanceOverlayMetrics.TEMPERATURE)) {
-                batteryReadings.second?.let { add("TEMP" to String.format(java.util.Locale.US, "%.1f°C", it)) }
+                batteryReadings.value.second?.let { add("TEMP" to String.format(java.util.Locale.US, "%.1f°C", it)) }
             }
             val patterns = listOf(
                 PerformanceOverlayMetrics.TARGET to ("TARGET" to Regex("""Target:\s*([^|\n]+)""")),
