@@ -32,13 +32,16 @@ import androidx.compose.ui.unit.dp
  * persistence, emulator state, or game-session behavior.
  */
 object NexusUiTokens {
-    val panelRadius = 22.dp
+    val panelRadius = 24.dp
     val cardRadius = 18.dp
     val controlRadius = 14.dp
     val compactRadius = 12.dp
     val panelPadding = 18.dp
+    val panelInset = 12.dp
     val sectionSpacing = 22.dp
+    val sectionTightSpacing = 14.dp
     val controlHeight = 48.dp
+    val minimumTouchTarget = 48.dp
 }
 
 @Composable
@@ -74,16 +77,33 @@ fun NexusGlassPanel(
                 width = 1.dp,
                 brush = Brush.linearGradient(
                     listOf(
-                        Color.White.copy(alpha = if (scheme.background.luminance() < 0.5f) 0.20f else 0.72f),
-                        scheme.outline.copy(alpha = 0.42f),
-                        scheme.primary.copy(alpha = 0.18f)
+                        Color.White.copy(alpha = if (scheme.background.luminance() < 0.5f) 0.24f else 0.78f),
+                        scheme.outline.copy(alpha = 0.38f),
+                        scheme.primary.copy(alpha = 0.22f)
                     )
                 ),
                 shape = shape
             )
-            .padding(NexusUiTokens.panelPadding)
     ) {
-        content()
+        // A restrained top sheen gives the panel a liquid-glass edge without
+        // reducing contrast in either the dark or light color scheme.
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(1.dp)
+                .background(
+                    Brush.horizontalGradient(
+                        listOf(
+                            Color.Transparent,
+                            Color.White.copy(alpha = if (scheme.background.luminance() < 0.5f) 0.24f else 0.68f),
+                            Color.Transparent
+                        )
+                    )
+                )
+        )
+        Box(modifier = Modifier.padding(NexusUiTokens.panelPadding)) {
+            content()
+        }
     }
 }
 
