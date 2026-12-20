@@ -45,7 +45,7 @@ NEXUS is an independently maintained Android PlayStation 2 emulation platform bu
 
 ### Phase 0 — Repository and build foundation
 
-See [FOUNDATION_AUDIT.md](FOUNDATION_AUDIT.md), [PRIVACY_DATA_FLOW.md](PRIVACY_DATA_FLOW.md), and [THIRD_PARTY_LICENSE_INVENTORY.md](THIRD_PARTY_LICENSE_INVENTORY.md) for the 2026-12-18 implementation review, data-flow register, discovered license markers, and remaining gates. Phase 0 remains open until its exit criteria are met; a successful compile alone does not close the native, privacy, billing, license, or device checks.
+**Status: Deferred by user decision.** The remaining native/JNI, persistence, privacy, billing, and licensing audit items are intentionally skipped for now and are not being represented as verified or complete. Revisit them during release-readiness work if needed.
 - [x] Preserve the upstream baseline on `main`.
 - [x] Establish `develop` and feature/fix branch policy.
 - [x] Add Android CI for patch verification, Kotlin unit tests, debug APK build, and 4 KiB/16 KiB library checks.
@@ -59,6 +59,8 @@ See [FOUNDATION_AUDIT.md](FOUNDATION_AUDIT.md), [PRIVACY_DATA_FLOW.md](PRIVACY_D
 - [ ] Audit inherited Play Billing and Pro feature gates; remove upstream-only purchase dependencies or redesign them as clearly optional community support.
 
 ### Phase 1 — Product identity and design system
+
+**Status: In progress.** Continue from the approved NEXUS Liquid Glass direction. Phase 0's deferred audit items must not block this phase.
 - [x] Establish shared NEXUS Material 3 shape scale, named spacing increments, and 48 dp minimum touch-target token; apply the shared shape scale to standard light, dark, and Pro themes.
 - [x] Set the visible app name to NEXUS.
 - [x] Set Android application ID to `com.joparoxxx.nexus`.
