@@ -1,5 +1,7 @@
 package com.sbro.emucorex.ui.settings
 
+import com.sbro.emucorex.ui.theme.NexusGlassPanel
+
 import com.sbro.emucorex.ui.emulation.SecondaryDisplaySettingsRows
 import com.sbro.emucorex.ui.emulation.rememberSecondaryDisplay
 import androidx.compose.material.icons.rounded.OndemandVideo
@@ -1170,7 +1172,7 @@ private fun SettingsCompactTopBar(
     onSearchEnabledChange: (Boolean) -> Unit,
     onSearchQueryChange: (String) -> Unit
 ) {
-    HeaderSurface(
+    NexusGlassPanel(
         modifier = Modifier
             .fillMaxWidth()
             .padding(
@@ -1179,14 +1181,7 @@ private fun SettingsCompactTopBar(
                 top = topInset,
                 bottom = 4.dp
             ),
-        shape = neonShape(24.dp),
-        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.78f),
-        tonalElevation = 1.dp,
-        shadowElevation = 0.dp,
-        border = BorderStroke(
-            1.dp,
-            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.62f)
-        )
+        emphasized = true
     ) {
         Row(
             modifier = Modifier
