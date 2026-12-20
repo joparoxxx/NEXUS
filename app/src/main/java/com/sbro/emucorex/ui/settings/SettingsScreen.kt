@@ -5808,21 +5808,14 @@ internal fun SettingsSection(
                 Box(modifier = Modifier.fillMaxWidth())
             }
         }
-        Surface(
+        NexusGlassPanel(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = ScreenHorizontalPadding),
-            shape = neonShape(24.dp),
-            color = MaterialTheme.colorScheme.surface,
-            tonalElevation = 2.dp,
-            border = if (neon) {
-                BorderStroke(1.dp, LocalThemeExtras.current.accent1.copy(alpha = 0.14f))
-            } else {
-                null
-            }
+            emphasized = false
         ) {
             Column(
-                modifier = Modifier.padding(vertical = 16.dp),
+                modifier = Modifier.padding(vertical = 2.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 content = content
             )
