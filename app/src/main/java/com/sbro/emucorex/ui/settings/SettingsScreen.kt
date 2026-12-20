@@ -3025,18 +3025,16 @@ private fun SettingsContent(
                             helpText = stringResource(R.string.settings_help_fps_overlay_scale),
                             onResetToDefault = { viewModel.setFpsOverlayScale(defaults.fpsOverlayScale) }
                         )
-                        if (uiState.fpsOverlayMode == FPS_OVERLAY_MODE_DETAILED) {
-                            BitmaskChoiceSection(
-                                title = stringResource(R.string.settings_fps_overlay_metrics),
-                                options = fpsOverlayMetricOptions(),
-                                selectedMask = uiState.fpsOverlayMetrics,
-                                onToggle = { metric ->
-                                    viewModel.setFpsOverlayMetrics(uiState.fpsOverlayMetrics xor metric)
-                                },
-                                helpText = stringResource(R.string.settings_help_fps_overlay_metrics),
-                                onResetToDefault = { viewModel.setFpsOverlayMetrics(defaults.fpsOverlayMetrics) }
-                            )
-                        }
+                        BitmaskChoiceSection(
+                            title = "Capsule contents",
+                            options = fpsOverlayMetricOptions(),
+                            selectedMask = uiState.fpsOverlayMetrics,
+                            onToggle = { metric ->
+                                viewModel.setFpsOverlayMetrics(uiState.fpsOverlayMetrics xor metric)
+                            },
+                            helpText = "Choose which performance values appear in the gameplay capsule. Turn each item on or off; the capsule keeps the first six enabled values to stay compact.",
+                            onResetToDefault = { viewModel.setFpsOverlayMetrics(defaults.fpsOverlayMetrics) }
+                        )
                     }
                     SettingsSection(title = stringResource(R.string.settings_jit_section)) {
                         ToggleItem(
