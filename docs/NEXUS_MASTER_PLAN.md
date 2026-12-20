@@ -66,7 +66,12 @@ NEXUS is an independently maintained Android PlayStation 2 emulation platform bu
 - [x] Set Android application ID to `com.joparoxxx.nexus`.
 - [x] Establish NEXUS launcher mark and core color tokens.
 - [x] Replace inherited upstream-facing README with independent NEXUS documentation.
-- [x] Apply shared styled Surface/Button wrappers to Home library, Game Details, Settings, Emulation, and Theme Manager; continue auditing secondary screens for consistency.\n- [x] Adopt the approved NEXUS Liquid Glass direction in the shared theme layer: translucent AERO panels, glass headers, and violet/cyan accents.\n- [x] Refine shared glass surfaces with layered specular highlights, subtle violet/cyan edge tint, fine inner outlines, and restrained elevation.\n- [x] Refine AERO buttons with a brighter glass gradient, reflective edge treatment, and pressed-state adjustment.\n- [x] Confirm Home, Game Details, Settings, and Emulation screens use the shared styled Surface/Button wrappers; their existing layouts and emulator input/rendering paths remain intact.\n- [ ] Run a manual build and visual/performance pass on device before considering Liquid Glass polish complete.
+- [x] Apply shared styled Surface/Button wrappers to Home library, Game Details, Settings, Emulation, and Theme Manager; continue auditing secondary screens for consistency.
+- [x] Adopt the approved NEXUS Liquid Glass direction in the shared theme layer: translucent AERO panels, glass headers, and violet/cyan accents.
+- [x] Refine shared glass surfaces with layered specular highlights, subtle violet/cyan edge tint, fine inner outlines, and restrained elevation.
+- [x] Refine AERO buttons with a brighter glass gradient, reflective edge treatment, and pressed-state adjustment.
+- [x] Confirm Home, Game Details, Settings, and Emulation screens use the shared styled Surface/Button wrappers; their existing layouts and emulator input/rendering paths remain intact.
+- [ ] Run a manual build and visual/performance pass on device before considering Liquid Glass polish complete.
 - [x] Define explicit display-medium and display-small typography roles; migrate Home library section spacing and Game Details horizontal inset to shared NEXUS spacing tokens.
 - [x] Migrate the primary Settings screen inset spacing and in-game menu section spacing to shared NEXUS tokens.
 - [ ] Verify light/dark theme contrast and accessibility on real devices.
@@ -129,4 +134,10 @@ A feature is complete only when:
 - Native library names and the 4 KiB/16 KiB page-size variants must remain intact.
 - Save states, memory cards, database schemas, and persisted DataStore keys must not be changed casually.
 - Optional Firebase, Play services, Discord, multiplayer, WebRTC, and RetroAchievements integrations need individual privacy, dependency, and licensing review.
-\n\n### Liquid Glass implementation notes\n- Shared AERO styling applies translucent panel fills, layered specular highlights, cool accent edge tint, fine inner/outer glass outlines, and restrained elevation through the existing styled-surface system.\n- Shared headers use the GLASS variant; the NEXUS accent palette shifts to violet and cyan.\n- Buttons use a layered glass gradient and reflective outline with a pressed-state adjustment.\n- This is a lightweight Compose glass treatment, not a guaranteed real-time backdrop blur. Avoid expensive blur on emulator/gameplay surfaces until device performance is measured.\n
+
+
+### Liquid Glass implementation notes
+- Shared AERO styling applies translucent panel fills, layered specular highlights, cool accent edge tint, fine inner/outer glass outlines, and restrained elevation through the existing styled-surface system.
+- Shared headers use the GLASS variant; the NEXUS accent palette shifts to violet and cyan.
+- Buttons use a layered glass gradient and reflective outline with a pressed-state adjustment.
+- This is a lightweight Compose glass treatment, not a guaranteed real-time backdrop blur. Avoid expensive blur on emulator/gameplay surfaces until device performance is measured.
