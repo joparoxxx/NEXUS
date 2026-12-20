@@ -7858,7 +7858,9 @@ internal fun fpsOverlayMetricOptions(): List<Pair<Int, String>> = listOf(
     PerformanceOverlayMetrics.GS to stringResource(R.string.settings_fps_metric_gs),
     PerformanceOverlayMetrics.VU to stringResource(R.string.settings_fps_metric_vu),
     PerformanceOverlayMetrics.IOP to stringResource(R.string.settings_fps_metric_iop),
-    PerformanceOverlayMetrics.SOFTWARE_THREADS to stringResource(R.string.settings_fps_metric_software_threads)
+    PerformanceOverlayMetrics.SOFTWARE_THREADS to stringResource(R.string.settings_fps_metric_software_threads),
+    PerformanceOverlayMetrics.BATTERY to "Battery percentage",
+    PerformanceOverlayMetrics.TEMPERATURE to "Battery temperature"
 )
 
 @Composable
