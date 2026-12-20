@@ -31,6 +31,9 @@ import kotlinx.coroutines.launch
 
 private const val TAG = "ProPurchaseManager"
 
+/** Disabled until NEXUS Play Console products and entitlement gates are verified. */
+internal const val PLAY_BILLING_ENABLED = false
+
 enum class ProPurchaseTier(val productId: String) {
     BASE("emucorex_pro"),
     SUPPORTER("emucorex_pro_supporter"),
@@ -120,10 +123,14 @@ class ProPurchaseManager private constructor(context: Context) : PurchasesUpdate
                 _state.value = _state.value.copy(isProUnlocked = unlocked)
             }
         }
-        connect()
+        if (PLAY_BILLING_ENABLED) connect()
     }
 
     fun connect() {
+        if (!PLAY_BILLING_ENABLED) {
+            _state.value = _state.value.copy(isBillingReady = false, isPurchaseStatusVerified = false)
+            return
+        }
         if (billingClient.isReady) {
             _state.value = _state.value.copy(isBillingReady = true)
             queryProductDetails(showMessage = false)
@@ -155,6 +162,10 @@ class ProPurchaseManager private constructor(context: Context) : PurchasesUpdate
         tier: ProPurchaseTier = ProPurchaseTier.BASE,
         source: String = "other"
     ) {
+        if (!PLAY_BILLING_ENABLED) {
+            _state.value = _state.value.copy(messageResId = R.string.pro_message_unavailable)
+            return
+        }
         val currentState = _state.value
         if (currentState.isPurchaseInProgress) return
         if (
@@ -209,6 +220,10 @@ class ProPurchaseManager private constructor(context: Context) : PurchasesUpdate
     }
 
     fun restorePurchases(showMessage: Boolean = true) {
+        if (!PLAY_BILLING_ENABLED) {
+            if (showMessage) _state.value = _state.value.copy(messageResId = R.string.pro_message_unavailable)
+            return
+        }
         if (!billingClient.isReady) {
             connect()
             if (showMessage) {

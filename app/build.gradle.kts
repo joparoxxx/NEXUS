@@ -115,6 +115,8 @@ android {
 
     buildTypes {
         debug {
+            // Explicitly sign CI and locally assembled debug APKs with the standard debug key.
+            signingConfig = signingConfigs.getByName("debug")
             buildConfigField("boolean", "TFX_PREPARATION_DIAGNOSTICS",
                 (providers.gradleProperty("emucorex.tfxPreparationDiagnostics").orNull == "true").toString())
             externalNativeBuild {
@@ -201,6 +203,10 @@ android {
             // Populated only by tools/build_universal_page_release.ps1.
             jniLibs.srcDir(file("build/generated/page-size-jni-libs"))
             discordSdkDirectory?.let(jniLibs::srcDir)
+        }
+        getByName("androidTest") {
+            // Reuse the checked-in Room v1 schema to build a genuine legacy DB fixture.
+            assets.srcDir("schemas")
         }
     }
     packaging {
@@ -410,6 +416,9 @@ dependencies {
     implementation(libs.junrar)
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.analytics)
+    implementation(libs.firebase.ai)
+    implementation(libs.firebase.appcheck.debug)
+    implementation(libs.firebase.appcheck.playintegrity)
     implementation(libs.firebase.firestore)
     implementation(libs.firebase.auth)
     testImplementation(libs.junit)

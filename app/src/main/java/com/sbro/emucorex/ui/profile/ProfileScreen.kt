@@ -148,6 +148,7 @@ import com.sbro.emucorex.ui.common.BitmapPathImage
 import com.sbro.emucorex.ui.common.GameCoverArt
 import com.sbro.emucorex.ui.common.gameCoverContentScale
 import com.sbro.emucorex.ui.common.gameCoverShape
+import com.sbro.emucorex.ui.theme.NexusGlassPanel
 import com.sbro.emucorex.ui.common.ScreenTopBar
 import com.sbro.emucorex.ui.common.appScreenTopPadding
 import com.sbro.emucorex.ui.common.premiumFilterChipColors
@@ -1587,12 +1588,9 @@ private fun ProfileFeatureDialog(
     content: @Composable ColumnScope.() -> Unit
 ) {
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(
+        NexusGlassPanel(
             modifier = Modifier.widthIn(max = 620.dp).fillMaxWidth().padding(20.dp).heightIn(max = 720.dp),
-            shape = neonShape(28.dp),
-            color = MaterialTheme.colorScheme.surface,
-            tonalElevation = 6.dp,
-            border = profileCardBorder()
+            emphasized = false
         ) {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()).padding(20.dp),

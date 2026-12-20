@@ -80,6 +80,7 @@ import com.sbro.emucorex.data.MemoryCardAssignments
 import com.sbro.emucorex.data.MemoryCardInfo
 import com.sbro.emucorex.data.MemoryCardRepository
 import com.sbro.emucorex.ui.common.ScreenTopBar
+import com.sbro.emucorex.ui.theme.NexusGlassPanel
 import com.sbro.emucorex.ui.common.appScreenTopPadding
 import com.sbro.emucorex.ui.common.navigationBarsHorizontalPaddingValues
 import com.sbro.emucorex.ui.common.premiumFilterChipColors
@@ -486,16 +487,9 @@ private fun MemoryCardItem(
 ) {
     val assignedSlot1 = assignments.slot1.equals(card.name, ignoreCase = true)
     val assignedSlot2 = assignments.slot2.equals(card.name, ignoreCase = true)
-    Surface(
+    NexusGlassPanel(
         modifier = Modifier.fillMaxWidth(),
-        shape = neonShape(20.dp),
-        tonalElevation = 1.dp,
-        shadowElevation = 3.dp,
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(
-            width = 1.dp,
-            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)
-        )
+        emphasized = assignedSlot1 || assignedSlot2
     ) {
         Column(
             modifier = Modifier

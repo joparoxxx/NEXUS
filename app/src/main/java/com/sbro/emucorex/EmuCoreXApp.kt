@@ -1,6 +1,10 @@
 package com.sbro.emucorex
 
 import android.app.Application
+import com.google.firebase.FirebaseApp
+import com.google.firebase.appcheck.FirebaseAppCheck
+import com.google.firebase.appcheck.debug.DebugAppCheckProviderFactory
+import com.google.firebase.appcheck.playintegrity.PlayIntegrityAppCheckProviderFactory
 import com.sbro.emucorex.core.AppAnalytics
 import com.sbro.emucorex.core.AppIconManager
 import com.sbro.emucorex.core.CrashLogger
@@ -25,6 +29,20 @@ class EmuCoreXApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        // Install App Check before any Firebase AI Logic request can be made.
+        // Debug builds use a locally registered debug token; release builds use Play Integrity.
+        if (!getProcessName().endsWith(":discord")) {
+            runCatching {
+                FirebaseApp.initializeApp(this)
+                FirebaseAppCheck.getInstance().installAppCheckProviderFactory(
+                    if (BuildConfig.DEBUG) DebugAppCheckProviderFactory.getInstance()
+                    else PlayIntegrityAppCheckProviderFactory.getInstance()
+                )
+            }.onFailure { error ->
+                // Firebase AI is optional; a missing local config must never block emulator startup.
+                android.util.Log.w("NEXUS-AI", "Firebase App Check initialization unavailable", error)
+            }
+        }
         // The Discord SDK helper must not initialize the emulator-side application graph.
         if (getProcessName().endsWith(":discord")) return
         // CrashLogger must be the very first thing — it catches crashes in all subsequent init steps

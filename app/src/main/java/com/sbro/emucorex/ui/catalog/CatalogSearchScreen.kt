@@ -75,6 +75,7 @@ import com.sbro.emucorex.ui.common.GameCoverArt
 import com.sbro.emucorex.ui.common.PremiumLoadingAnimation
 import com.sbro.emucorex.ui.common.RequestFocusOnResume
 import com.sbro.emucorex.ui.common.ScreenTopBar
+import com.sbro.emucorex.ui.theme.NexusGlassPanel
 import com.sbro.emucorex.ui.common.appScreenTopPadding
 import com.sbro.emucorex.ui.common.gamepadFocusableCard
 import com.sbro.emucorex.ui.common.navigationBarsHorizontalPaddingValues
@@ -184,57 +185,62 @@ fun CatalogSearchScreen(
                     }
 
                     item(span = { GridItemSpan(maxLineSpan) }) {
-                        OutlinedTextField(
-                            value = uiState.query,
-                            onValueChange = viewModel::updateQuery,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .skipGamepadTextFieldFocus(),
-                            placeholder = { Text(text = stringResource(R.string.home_search)) },
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = Icons.Rounded.Search,
-                                    contentDescription = null
-                                )
-                            },
-                            trailingIcon = {
-                                if (uiState.query.isNotBlank()) {
-                                    val interactionSource = remember { MutableInteractionSource() }
-                                    val shape = neonShape(999.dp)
-                                    Surface(
-                                        modifier = Modifier.tvGamepadFocusableCard(
+                        NexusGlassPanel(
+                            modifier = Modifier.fillMaxWidth(),
+                            emphasized = false
+                        ) {
+                            OutlinedTextField(
+                                value = uiState.query,
+                                onValueChange = viewModel::updateQuery,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .skipGamepadTextFieldFocus(),
+                                placeholder = { Text(text = stringResource(R.string.home_search)) },
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Search,
+                                        contentDescription = null
+                                    )
+                                },
+                                trailingIcon = {
+                                    if (uiState.query.isNotBlank()) {
+                                        val interactionSource = remember { MutableInteractionSource() }
+                                        val shape = neonShape(999.dp)
+                                        Surface(
+                                            modifier = Modifier.tvGamepadFocusableCard(
+                                                shape = shape,
+                                                interactionSource = interactionSource,
+                                                addFocusTarget = false
+                                            ),
                                             shape = shape,
+                                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
                                             interactionSource = interactionSource,
-                                            addFocusTarget = false
-                                        ),
-                                        shape = shape,
-                                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
-                                        interactionSource = interactionSource,
-                                        onClick = { viewModel.updateQuery("") }
-                                    ) {
-                                        Box(
-                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
-                                            contentAlignment = Alignment.Center
+                                            onClick = { viewModel.updateQuery("") }
                                         ) {
-                                            Icon(
-                                                imageVector = Icons.Rounded.Close,
-                                                contentDescription = stringResource(R.string.home_search_clear),
-                                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                modifier = Modifier.size(16.dp)
-                                            )
+                                            Box(
+                                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                Icon(
+                                                    imageVector = Icons.Rounded.Close,
+                                                    contentDescription = stringResource(R.string.home_search_clear),
+                                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    modifier = Modifier.size(16.dp)
+                                                )
+                                            }
                                         }
                                     }
-                                }
-                            },
-                            singleLine = true,
-                            shape = neonShape(20.dp),
-                            colors = OutlinedTextFieldDefaults.colors(
-                                focusedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
-                                unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f),
-                                focusedContainerColor = MaterialTheme.colorScheme.surface,
-                                unfocusedContainerColor = MaterialTheme.colorScheme.surface
+                                },
+                                singleLine = true,
+                                shape = neonShape(20.dp),
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    focusedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
+                                    unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f),
+                                    focusedContainerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.18f),
+                                    unfocusedContainerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.18f)
+                                )
                             )
-                        )
+                        }
                     }
 
                     item(span = { GridItemSpan(maxLineSpan) }) {

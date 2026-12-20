@@ -864,18 +864,18 @@ int AndroidRuntime::RunTFXPreparationRuntimeTests()
 	check(!ResumeTFXPreparation(job_id), "resume is rejected while the current attempt is active");
 	check(!CancelTFXPreparation(job_id + 1), "cancel rejects a stale job id");
 
-	VmStartupState startup_before;
+	VmStartupGate::State startup_before;
 	bool vm_thread_before;
 	{
 		std::lock_guard lock(mutex_);
-		startup_before = startup_state_;
+		startup_before = startup_gate_.Snapshot();
 		vm_thread_before = vm_thread_.joinable();
 	}
 	const bool vm_started = StartVm(".invalid-test-game", false, 0);
 	bool vm_admission_unchanged;
 	{
 		std::lock_guard lock(mutex_);
-		vm_admission_unchanged = !vm_active_ && startup_state_ == startup_before &&
+		vm_admission_unchanged = !vm_active_ && startup_gate_.Snapshot() == startup_before &&
 			vm_thread_.joinable() == vm_thread_before;
 	}
 	check(!vm_started && vm_admission_unchanged,
@@ -1050,7 +1050,7 @@ bool AndroidRuntime::CheckTFXPreparationReadiness()
 	std::thread old_vm_thread, old_preparation_thread;
 	{
 		std::lock_guard lock(mutex_);
-		if (!initialized_ || settings_batch_ || vm_active_ || startup_state_ == VmStartupState::Pending ||
+		if (!initialized_ || settings_batch_ || vm_active_ || startup_gate_.IsPending() ||
 			IsTFXPreparationActiveLocked()) return false;
 		if (vm_thread_.joinable()) old_vm_thread = std::move(vm_thread_);
 		if (tfx_preparation_thread_.joinable()) old_preparation_thread = std::move(tfx_preparation_thread_);
@@ -1060,7 +1060,7 @@ bool AndroidRuntime::CheckTFXPreparationReadiness()
 	VmLaunchConfig config;
 	{
 		std::lock_guard lock(mutex_);
-		if (!initialized_ || settings_batch_ || vm_active_ || startup_state_ == VmStartupState::Pending ||
+		if (!initialized_ || settings_batch_ || vm_active_ || startup_gate_.IsPending() ||
 			IsTFXPreparationActiveLocked()) return false;
 		config = CreateLaunchConfigLocked({}, false, 0, false);
 		tfx_readiness_probe_active_ = true;
@@ -1092,7 +1092,7 @@ bool AndroidRuntime::StartTFXPreparation()
 	std::thread finished_preparation_thread;
 	{
 		std::lock_guard lock(mutex_);
-		if (!initialized_ || settings_batch_ || vm_active_ || startup_state_ == VmStartupState::Pending ||
+		if (!initialized_ || settings_batch_ || vm_active_ || startup_gate_.IsPending() ||
 			IsTFXPreparationActiveLocked() ||
 			next_tfx_preparation_job_id_ >= static_cast<uint64_t>(std::numeric_limits<int64_t>::max()))
 			return false;
@@ -1107,7 +1107,7 @@ bool AndroidRuntime::StartTFXPreparation()
 		finished_preparation_thread.join();
 
 	std::lock_guard lock(mutex_);
-	if (!initialized_ || settings_batch_ || vm_active_ || startup_state_ == VmStartupState::Pending ||
+	if (!initialized_ || settings_batch_ || vm_active_ || startup_gate_.IsPending() ||
 		IsTFXPreparationActiveLocked() ||
 		next_tfx_preparation_job_id_ >= static_cast<uint64_t>(std::numeric_limits<int64_t>::max()))
 		return false;
@@ -1149,7 +1149,7 @@ bool AndroidRuntime::ResumeTFXPreparation(uint64_t job_id)
 	{
 		std::lock_guard lock(mutex_);
 		if (!tfx_preparation_job_ || tfx_preparation_job_->Snapshot().job_id != job_id ||
-			vm_active_ || startup_state_ == VmStartupState::Pending || settings_batch_)
+			vm_active_ || startup_gate_.IsPending() || settings_batch_)
 			return false;
 		const TFXPreparationStatus status = tfx_preparation_job_->Snapshot();
 		if (status.state != TFXPreparationState::Cancelled && status.state != TFXPreparationState::Failed)
@@ -1171,7 +1171,7 @@ bool AndroidRuntime::ResumeTFXPreparation(uint64_t job_id)
 	std::lock_guard lock(mutex_);
 	if (tfx_preparation_job_ != original_job || !tfx_preparation_job_ ||
 		tfx_preparation_job_->Snapshot().job_id != job_id || vm_active_ ||
-		startup_state_ == VmStartupState::Pending || settings_batch_)
+		startup_gate_.IsPending() || settings_batch_)
 		return false;
 	const TFXPreparationStatus status = tfx_preparation_job_->Snapshot();
 	if ((status.state != TFXPreparationState::Cancelled && status.state != TFXPreparationState::Failed) ||
@@ -1338,19 +1338,17 @@ bool AndroidRuntime::StartVm(std::string path, bool boot_elf, int probe_steps, b
 		vm_active_ = true;
 		paused_ = false;
 		surface_suspended_ = false;
-		startup_state_ = VmStartupState::Pending;
+		startup_gate_.Begin();
 		vm_thread_ = std::thread(&AndroidRuntime::VmThreadMain, this, std::move(config));
 
-		const bool startup_reported = startup_cv_.wait_for(lock, std::chrono::seconds(45), [this]() {
-			return startup_state_ != VmStartupState::Pending;
-		});
+		const bool startup_reported = startup_gate_.WaitFor(lock, std::chrono::seconds(45));
 		if (!startup_reported)
 		{
 			__android_log_write(ANDROID_LOG_ERROR, LOG_TAG, "VM start timed out waiting for upstream initialization");
 			return false;
 		}
 
-		return startup_state_ == VmStartupState::Succeeded;
+		return startup_gate_.Succeeded();
 	}
 }
 
@@ -1455,10 +1453,9 @@ void AndroidRuntime::Shutdown()
 			vm_active_ ? 1 : 0, vm_thread_.joinable() ? 1 : 0);
 		vm_active_ = false;
 		paused_ = false;
-		if (startup_state_ == VmStartupState::Pending)
+		if (startup_gate_.IsPending())
 		{
-			startup_state_ = VmStartupState::Failed;
-			startup_cv_.notify_all();
+			startup_gate_.Complete(false);
 		}
 		current_path_.clear();
 		if (vm_thread_.joinable() && vm_thread_.get_id() != std::this_thread::get_id())
@@ -2075,10 +2072,9 @@ void AndroidRuntime::VmThreadMain(VmLaunchConfig config)
 	const bool result = RunUpstreamVm(config, &AndroidRuntime::NotifyVmStartupThunk, this);
 	{
 		std::lock_guard lock(mutex_);
-		if (startup_state_ == VmStartupState::Pending)
+		if (startup_gate_.IsPending())
 		{
-			startup_state_ = result ? VmStartupState::Succeeded : VmStartupState::Failed;
-			startup_cv_.notify_all();
+			startup_gate_.Complete(result);
 		}
 		vm_active_ = false;
 		paused_ = false;
@@ -2095,11 +2091,7 @@ void AndroidRuntime::VmThreadMain(VmLaunchConfig config)
 void AndroidRuntime::NotifyVmStartup(bool succeeded)
 {
 	std::lock_guard lock(mutex_);
-	if (startup_state_ != VmStartupState::Pending)
-		return;
-
-	startup_state_ = succeeded ? VmStartupState::Succeeded : VmStartupState::Failed;
-	startup_cv_.notify_all();
+	startup_gate_.Complete(succeeded);
 }
 
 void AndroidRuntime::NotifyVmStartupThunk(void* userdata, bool succeeded)

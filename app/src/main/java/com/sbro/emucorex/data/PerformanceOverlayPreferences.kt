@@ -19,11 +19,13 @@ object PerformanceOverlayMetrics {
     const val AUDIO = 1 shl 15
     const val IOP = 1 shl 17
     const val DRIVER = 1 shl 18
+    const val BATTERY = 1 shl 19
+    const val TEMPERATURE = 1 shl 20
 
     const val VERSION = 1 shl 16
 
     const val ALL = VERSION or FPS or VPS or SPEED or TARGET or RENDERER or VRAM or FRAME_TIME or QUEUE or
-        RESOLUTION or EE or GS or VU or SOFTWARE_THREADS or HOST_CPU or HOST_GPU or AUDIO or IOP or DRIVER
+        RESOLUTION or EE or GS or VU or SOFTWARE_THREADS or HOST_CPU or HOST_GPU or AUDIO or IOP or DRIVER or BATTERY or TEMPERATURE
 
     // Audio remains opt-in; all other useful hardware metrics are visible by default.
     const val DEFAULT = VERSION or FPS or VPS or SPEED or TARGET or RENDERER or VRAM or FRAME_TIME or

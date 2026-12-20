@@ -4,24 +4,20 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- X shape - left top to center -->
+    <!-- Interlocking NEXUS X mark, designed to remain legible at launcher sizes. -->
     <path
-        android:fillColor="#4D9EFF"
-        android:pathData="M30,28 L50,48 L42,48 L22,28 Z" />
-    <!-- X shape - right top to center -->
+        android:fillColor="#17458F"
+        android:pathData="M24,28 L37,28 L84,75 L84,88 L71,88 L24,41 Z" />
     <path
-        android:fillColor="#4D9EFF"
-        android:pathData="M78,28 L58,48 L66,48 L86,28 Z" />
-    <!-- X shape - left bottom to center -->
+        android:fillColor="#173F7D"
+        android:pathData="M71,28 L84,28 L84,41 L37,88 L24,88 L24,75 Z" />
     <path
-        android:fillColor="#3A7FD5"
-        android:pathData="M30,80 L50,60 L42,60 L22,80 Z" />
-    <!-- X shape - right bottom to center -->
+        android:fillColor="#54D8FF"
+        android:pathData="M24,24 L38,24 L84,70 L84,84 L70,84 L24,38 Z" />
     <path
-        android:fillColor="#3A7FD5"
-        android:pathData="M78,80 L58,60 L66,60 L86,80 Z" />
-    <!-- Center glow -->
+        android:fillColor="#3979F6"
+        android:pathData="M70,24 L84,24 L84,38 L38,84 L24,84 L24,70 Z" />
     <path
-        android:fillColor="#70B4FF"
-        android:pathData="M49,50 L54,44 L59,50 L54,56 Z" />
+        android:fillColor="#EAF7FF"
+        android:pathData="M49,49 L54,44 L59,49 L54,54 Z" />
 </vector>

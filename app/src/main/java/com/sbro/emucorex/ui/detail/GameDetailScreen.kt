@@ -1,5 +1,7 @@
 package com.sbro.emucorex.ui.detail
 
+import com.sbro.emucorex.ui.theme.NexusGlassPanel
+
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.ContentValues
@@ -124,6 +126,7 @@ import com.sbro.emucorex.ui.common.tvFocusGroup
 import com.sbro.emucorex.ui.common.appStatusBarTopPadding
 import com.sbro.emucorex.ui.common.appScreenTopPadding
 import com.sbro.emucorex.ui.theme.ScreenHorizontalPadding
+import com.sbro.emucorex.ui.theme.NexusSpacing
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -152,7 +155,7 @@ fun GameDetailScreen(
     val debouncedBack = rememberDebouncedClick(onClick = onBackClick)
     val selectedScreenshotIndex = rememberSaveable { mutableIntStateOf(-1) }
     val selectedVideoIndex = rememberSaveable { mutableIntStateOf(-1) }
-    val horizontalInset = ScreenHorizontalPadding
+    val horizontalInset = NexusSpacing.sm
     val contentMaxWidth = if (isLandscape) 760.dp else Dp.Unspecified
     val heroMaxWidth = if (isLandscape) 240.dp else Dp.Unspecified
     val backFocusRequester = remember { FocusRequester() }
@@ -213,25 +216,32 @@ fun GameDetailScreen(
         } else {
             val title = catalog.name
 
-            Box(
+            NexusGlassPanel(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .widthIn(max = if (isLandscape) 820.dp else Dp.Unspecified)
+                    .align(Alignment.CenterHorizontally)
                     .padding(horizontal = horizontalInset),
-                contentAlignment = Alignment.Center
+                emphasized = true
             ) {
                 Box(
-                    modifier = Modifier
-                        .fillMaxWidth(if (isLandscape) 0.4f else 1f)
-                        .widthIn(max = heroMaxWidth)
-                        .aspectRatio(2f / 3f)
-                        .clip(neonShape(28.dp))
+                    modifier = Modifier.fillMaxWidth(),
+                    contentAlignment = Alignment.Center
                 ) {
-                    GameCoverArt(
-                        coverPath = heroImage,
-                        fallbackTitle = title,
-                        modifier = Modifier.fillMaxSize(),
-                        contentScale = ContentScale.FillHeight
-                    )
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth(if (isLandscape) 0.4f else 1f)
+                            .widthIn(max = heroMaxWidth)
+                            .aspectRatio(2f / 3f)
+                            .clip(neonShape(28.dp))
+                    ) {
+                        GameCoverArt(
+                            coverPath = heroImage,
+                            fallbackTitle = title,
+                            modifier = Modifier.fillMaxSize(),
+                            contentScale = ContentScale.FillHeight
+                        )
+                    }
                 }
             }
 
@@ -239,27 +249,25 @@ fun GameDetailScreen(
                 modifier = Modifier.padding(vertical = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
-                    color = MaterialTheme.colorScheme.onBackground,
+                NexusGlassPanel(
                     modifier = Modifier
                         .then(if (isLandscape) Modifier.align(Alignment.CenterHorizontally) else Modifier)
                         .widthIn(max = contentMaxWidth)
-                        .padding(horizontal = horizontalInset)
-                )
-
-                Box(
-                    modifier = Modifier
-                        .then(if (isLandscape) Modifier.align(Alignment.CenterHorizontally) else Modifier)
-                        .widthIn(max = contentMaxWidth)
-                        .padding(horizontal = horizontalInset)
+                        .padding(horizontal = horizontalInset),
+                    emphasized = false
                 ) {
-                    MetaRow(
-                        year = catalog.year,
-                        rating = catalog.rating,
-                        serial = catalog.primarySerial
-                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text(
+                            text = title,
+                            style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        MetaRow(
+                            year = catalog.year,
+                            rating = catalog.rating,
+                            serial = catalog.primarySerial
+                        )
+                    }
                 }
 
                 catalog.pcsx2Compatibility?.let { compatibility ->
@@ -427,14 +435,12 @@ private fun CommentsSection(
     var visibleCount by remember(comments) { mutableIntStateOf(minOf(3, comments.size)) }
     val visibleComments = comments.take(visibleCount)
 
-    Surface(
+    NexusGlassPanel(
         modifier = Modifier.fillMaxWidth(),
-        shape = neonShape(20.dp),
-        color = MaterialTheme.colorScheme.surface,
-        tonalElevation = 1.dp
+        emphasized = false
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Text(
@@ -943,14 +949,12 @@ private fun GenreChip(text: String) {
 private fun CompatibilitySection(
     compatibility: Pcsx2CompatibilityEntry
 ) {
-    Surface(
+    NexusGlassPanel(
         modifier = Modifier.fillMaxWidth(),
-        shape = neonShape(16.dp),
-        color = MaterialTheme.colorScheme.surface,
-        tonalElevation = 1.dp
+        emphasized = false
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(
@@ -1044,7 +1048,7 @@ private fun ExpandableInfoSection(
     val interactionSource = remember { MutableInteractionSource() }
     val shape = neonShape(16.dp)
 
-    Surface(
+    NexusGlassPanel(
         modifier = Modifier
             .fillMaxWidth()
             .then(
@@ -1070,12 +1074,10 @@ private fun ExpandableInfoSection(
                     stiffness = Spring.StiffnessLow
                 )
             ),
-        shape = shape,
-        color = MaterialTheme.colorScheme.surface,
-        tonalElevation = 1.dp
+        emphasized = false
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Text(
@@ -1107,18 +1109,14 @@ private fun DetailSourceCard(
     text: String,
     modifier: Modifier = Modifier
 ) {
-    Surface(
+    NexusGlassPanel(
         modifier = modifier.fillMaxWidth(),
-        shape = neonShape(16.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f),
-        tonalElevation = 0.dp,
-        shadowElevation = 0.dp
+        emphasized = false
     ) {
         Text(
             text = text,
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp)
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }

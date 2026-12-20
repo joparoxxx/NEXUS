@@ -5,6 +5,11 @@ import org.junit.Test
 
 class AnalyticsDimensionsTest {
     @Test
+    fun analyticsCollectionIsOffUntilExplicitConsent() {
+        assertEquals(false, DEFAULT_ANALYTICS_COLLECTION_ENABLED)
+    }
+
+    @Test
     fun launchTypeUsesOnlyBoundedTechnicalCategories() {
         assertEquals("game", AnalyticsDimensions.launchType(false, false, false))
         assertEquals("bios", AnalyticsDimensions.launchType(true, false, false))

@@ -108,11 +108,25 @@ private fun buttonLook(
         )
         UiStyle.AERO -> painted(
             Brush.verticalGradient(
-                0f to fill.copy(alpha = 0.55f).compositeWhite(0.35f),
-                0.5f to fill.copy(alpha = 0.55f),
-                1f to fill.copy(alpha = 0.75f)
+                0f to fill.copy(alpha = if (pressed) 0.46f else 0.58f).compositeWhite(0.42f),
+                0.18f to fill.copy(alpha = 0.50f),
+                0.62f to fill.copy(alpha = 0.58f),
+                1f to fill.copy(alpha = 0.78f)
             ),
-            newBorder = BorderStroke(1.dp, Color.White.copy(alpha = 0.45f))
+            extra = Modifier.overlayInShape(shape) {
+                drawRect(
+                    Brush.horizontalGradient(
+                        0f to base.contentColor.copy(alpha = 0.10f),
+                        0.5f to Color.Transparent,
+                        1f to Color.White.copy(alpha = 0.10f)
+                    )
+                )
+                drawRect(
+                    Color.White.copy(alpha = if (pressed) 0.18f else 0.28f),
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(width = 0.8.dp.toPx())
+                )
+            },
+            newBorder = BorderStroke(1.dp, Color.White.copy(alpha = 0.48f))
         )
         UiStyle.PIXEL -> painted(
             Brush.verticalGradient(listOf(fill, fill)),

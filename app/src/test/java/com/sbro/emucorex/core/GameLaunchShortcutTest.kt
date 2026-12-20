@@ -50,6 +50,19 @@ class GameLaunchShortcutTest {
     }
 
     @Test
+    fun nexusAndLegacyLaunchSchemesAreBothAccepted() {
+        for (scheme in listOf("nexus", "emucorex")) {
+            val intent = Intent(Intent.ACTION_VIEW,
+                Uri.parse("$scheme://launch?gamePath=%2Fgames%2Ftest.iso&saveSlot=3"))
+            val request = GameLaunchShortcut.parseLaunchRequest(intent)
+            assertEquals("/games/test.iso", request?.gamePath)
+            assertEquals(3, request?.saveSlot)
+            GameLaunchShortcut.clearLaunchRequest(intent)
+            assertNull(GameLaunchShortcut.parseLaunchRequest(intent))
+        }
+    }
+
+    @Test
     fun consumedGameIntentsCannotBeLaunchedAgain() {
         val paths = listOf(
             "content://games/document/game.iso",

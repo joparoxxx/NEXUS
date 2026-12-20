@@ -3,6 +3,9 @@ package com.sbro.emucorex.ui.emulation
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Context
+import android.content.BroadcastReceiver
+import android.content.Intent
+import android.content.IntentFilter
 import android.content.ContextWrapper
 import android.content.pm.ActivityInfo
 import android.graphics.PixelFormat
@@ -103,6 +106,8 @@ import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
 import com.sbro.emucorex.ui.common.AppAlertDialog as AlertDialog
+import com.sbro.emucorex.ui.theme.NexusGlassPanel
+import com.sbro.emucorex.ui.theme.NexusSpacing
 import com.sbro.emucorex.ui.theme.style.Button
 import androidx.compose.material3.CircularProgressIndicator
 import com.sbro.emucorex.ui.theme.style.FilterChip
@@ -2728,10 +2733,15 @@ private fun BoxScope.EmulationPerformanceOverlay(
     // Metrics change four times per second; keep their state reads below the
     // screen's restart scope so they only recompose the monitoring overlay.
     val performance by viewModel.performanceState.collectAsState()
+    val hasSelectedDeviceMetric =
+        PerformanceOverlayMetrics.isEnabled(uiState.fpsOverlayMetrics, PerformanceOverlayMetrics.BATTERY) ||
+            PerformanceOverlayMetrics.isEnabled(uiState.fpsOverlayMetrics, PerformanceOverlayMetrics.TEMPERATURE)
     val showPerformanceHud = uiState.showFps &&
         !uiState.showMenu &&
         !showControlsEditor &&
-        (uiState.fpsOverlayMode == FPS_OVERLAY_MODE_SIMPLE || performance.overlayText.isNotBlank())
+        (uiState.fpsOverlayMode == FPS_OVERLAY_MODE_SIMPLE ||
+            performance.overlayText.isNotBlank() ||
+            hasSelectedDeviceMetric)
     AnimatedVisibility(
         visible = showPerformanceHud,
         enter = fadeIn(tween(160)),
@@ -2746,21 +2756,14 @@ private fun BoxScope.EmulationPerformanceOverlay(
             )
             .zIndex(30f)
     ) {
-        if (uiState.fpsOverlayMode == FPS_OVERLAY_MODE_SIMPLE) {
-            SimpleFpsCounter(
-                fps = performance.fps,
-                fontScale = uiState.fpsOverlayScale / 100f
-            )
-        } else {
-            SystemPerformanceHud(
-                speedPercent = performance.speedPercent,
-                text = performance.overlayText,
-                fixedHeaderLine = uiState.performanceOverlayHeader,
-                isRightCorner = uiState.fpsOverlayCorner.isRightOverlayCorner(),
-                fontScale = uiState.fpsOverlayScale / 100f,
-                metricsMask = uiState.fpsOverlayMetrics
-            )
-        }
+        SystemPerformanceHud(
+            fps = performance.fps,
+            speedPercent = performance.speedPercent,
+            text = performance.overlayText,
+            fixedHeaderLine = uiState.performanceOverlayHeader,
+            fontScale = uiState.fpsOverlayScale / 100f,
+            metricsMask = uiState.fpsOverlayMetrics
+        )
     }
 }
 
@@ -4292,7 +4295,7 @@ private fun EmulationSidebarMenu(
     modifier: Modifier = Modifier
 ) {
     val sectionTitleColor = MaterialTheme.colorScheme.primary
-    val sectionSpacing = 16.dp
+    val sectionSpacing = NexusSpacing.lg
     // This native capability is independent of tab visibility and scroll position.
     val maxUpscaleMultiplier = remember(uiState.renderer) {
         EmulatorBridge.getMaxUpscaleMultiplier(uiState.renderer)
@@ -4407,16 +4410,15 @@ private fun EmulationSidebarMenu(
                         )
                     )
                 }
-                Surface(
-                    shape = neonShape(22.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.30f),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f))
+                NexusGlassPanel(
+                    modifier = Modifier.fillMaxWidth(),
+                    emphasized = true
                 ) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
                             .background(headerGradientBrush)
-                            .padding(horizontal = 18.dp, vertical = 16.dp),
+                            .padding(vertical = 2.dp),
                         horizontalArrangement = Arrangement.spacedBy(16.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -4531,13 +4533,11 @@ private fun EmulationSidebarMenu(
                         if (!mergedIntoPreviousSaveStates &&
                             (section == GameMenuSectionId.SAVE_STATES || section == GameMenuSectionId.AUTO_SAVE)
                         ) {
-                        Surface(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = neonShape(16.dp),
-                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
+                        NexusGlassPanel(
+                            modifier = Modifier.fillMaxWidth()
                         ) {
                             Column(
-                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                                modifier = Modifier.padding(horizontal = 2.dp, vertical = 0.dp),
                                 verticalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
                                 if (section == GameMenuSectionId.SAVE_STATES) {
@@ -4678,16 +4678,13 @@ private fun EmulationSidebarMenu(
                         if ((section == GameMenuSectionId.AUTO_SAVE && !mergedIntoPreviousSaveStates) ||
                             includeFollowingAutoSave
                         ) {
-                        Surface(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = neonShape(16.dp),
-                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f))
+                        NexusGlassPanel(
+                            modifier = Modifier.fillMaxWidth()
                         ) {
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                                    .padding(horizontal = 2.dp, vertical = 0.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
@@ -6685,14 +6682,12 @@ private fun GameMenuLayoutHost(
                     .padding(end = rightInset, top = 16.dp, bottom = 16.dp),
                 contentAlignment = Alignment.Center
             ) {
-                Surface(
+                NexusGlassPanel(
                     modifier = Modifier
                         .fillMaxWidth(0.94f)
                         .fillMaxHeight(),
-                    shape = neonShape(24.dp),
-                    color = MaterialTheme.colorScheme.surface,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)),
-                    shadowElevation = 12.dp
+                    emphasized = true,
+                    contentPadding = 0.dp
                 ) {
                     Row(modifier = Modifier.fillMaxSize()) {
                         GameMenuVerticalNavigation(
@@ -6727,14 +6722,12 @@ private fun GameMenuLayoutHost(
                     .padding(end = rightInset, top = 16.dp, bottom = 16.dp),
                 contentAlignment = Alignment.BottomCenter
             ) {
-                Surface(
+                NexusGlassPanel(
                     modifier = Modifier
                         .fillMaxWidth(0.96f)
                         .fillMaxHeight(),
-                    shape = neonShapeCorners(topStart = 30.dp, topEnd = 30.dp, bottomStart = 18.dp, bottomEnd = 18.dp),
-                    color = MaterialTheme.colorScheme.surface,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.50f)),
-                    shadowElevation = 14.dp
+                    emphasized = true,
+                    contentPadding = 0.dp
                 ) {
                     Column(modifier = Modifier.fillMaxSize()) {
                         GameMenuHorizontalNavigation(
@@ -6767,14 +6760,12 @@ private fun GameMenuLayoutHost(
                     .padding(end = 12.dp + rightInset, top = 16.dp, bottom = 16.dp),
                 contentAlignment = Alignment.CenterEnd
             ) {
-                Surface(
+                NexusGlassPanel(
                     modifier = Modifier
                         .fillMaxHeight()
                         .widthIn(min = 300.dp, max = 352.dp),
-                    shape = neonShape(18.dp),
-                    color = MaterialTheme.colorScheme.surface,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)),
-                    shadowElevation = 10.dp
+                    emphasized = true,
+                    contentPadding = 0.dp
                 ) {
                     Column(modifier = Modifier.fillMaxSize()) {
                         GameMenuHorizontalNavigation(
@@ -6813,11 +6804,9 @@ private fun GameMenuContentSurface(
     sectionSpacing: Dp,
     content: LazyListScope.() -> Unit
 ) {
-    Surface(
+    NexusGlassPanel(
         modifier = modifier,
-        shape = shape,
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f))
+        contentPadding = 0.dp
     ) {
         GameMenuContentColumn(
             listState = listState,
@@ -6916,15 +6905,10 @@ private fun GameMenuVerticalNavigation(
     onSelectTab: (EmulationMenuTab) -> Unit,
     onClose: () -> Unit
 ) {
-    Surface(
+    NexusGlassPanel(
         modifier = modifier,
-            shape = if (showLabels) neonShapeCorners(topStart = 24.dp, bottomStart = 24.dp) else neonShape(24.dp),
-        color = if (showLabels) {
-            MaterialTheme.colorScheme.surfaceContainerLow
-        } else {
-            MaterialTheme.colorScheme.surface
-        },
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.48f))
+        emphasized = false,
+        contentPadding = 0.dp
     ) {
         val railScrollState = rememberScrollState()
         Column(
@@ -7081,17 +7065,17 @@ private fun GameMenuNavigationTile(
             .focusable(interactionSource = interactionSource),
         shape = shape,
         color = when {
-            destructive -> MaterialTheme.colorScheme.error.copy(alpha = 0.12f)
-            selected -> MaterialTheme.colorScheme.primaryContainer
-            else -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.26f)
+            destructive -> MaterialTheme.colorScheme.error.copy(alpha = 0.14f)
+            selected -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.78f)
+            else -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.20f)
         },
         border = BorderStroke(
             if (isFocused) 2.dp else 1.dp,
             when {
                 isFocused -> MaterialTheme.colorScheme.primary
-                destructive -> MaterialTheme.colorScheme.error.copy(alpha = 0.24f)
-                selected -> MaterialTheme.colorScheme.primary.copy(alpha = 0.30f)
-                else -> MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
+                destructive -> MaterialTheme.colorScheme.error.copy(alpha = 0.34f)
+                selected -> MaterialTheme.colorScheme.primary.copy(alpha = 0.48f)
+                else -> MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.38f)
             }
         )
     ) {
@@ -8007,6 +7991,26 @@ private fun SettingsToggle(
     Surface(
         modifier = Modifier
             .fillMaxWidth()
+            .clip(shape)
+            .background(
+                Brush.linearGradient(
+                    listOf(
+                        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.30f),
+                        MaterialTheme.colorScheme.surface.copy(alpha = 0.52f),
+                        MaterialTheme.colorScheme.primary.copy(alpha = 0.035f)
+                    )
+                )
+            )
+            .border(
+                1.dp,
+                Brush.linearGradient(
+                    listOf(
+                        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f),
+                        MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)
+                    )
+                ),
+                shape
+            )
             .combinedClickable(
                 interactionSource = interactionSource,
                 indication = null,
@@ -8025,8 +8029,8 @@ private fun SettingsToggle(
                 addFocusTarget = false
             ),
         shape = shape,
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f))
+        color = Color.Transparent,
+        border = null
     ) {
         Row(
             modifier = Modifier
@@ -8372,75 +8376,167 @@ private val PerformanceHighlightLabels = listOf(
 
 @Composable
 private fun SystemPerformanceHud(
+    fps: String,
     speedPercent: Float,
     text: String,
     fixedHeaderLine: String,
-    isRightCorner: Boolean = false,
     fontScale: Float,
     metricsMask: Int
 ) {
-    val safeScale = fontScale.coerceIn(0.75f, 2f)
-    val lines = remember(text, metricsMask, fixedHeaderLine) {
-        buildPerformanceOverlayLayout(text, metricsMask, fixedHeaderLine)
-    }
-    val mainLines = lines.mainLines
-    val bottomLines = lines.bottomLines
-    val mainText = remember(mainLines) {
-        if (mainLines.isEmpty()) "" else mainLines.joinToString("\n")
-    }
-    val bottomText = remember(bottomLines) {
-        if (bottomLines.isEmpty()) "" else bottomLines.joinToString("\n")
-    }
-    val baseLabelStyle = MaterialTheme.typography.labelMedium
-    val mainStyle = remember(baseLabelStyle, safeScale) {
-        baseLabelStyle.copy(
-            fontFamily = FontFamily.Monospace,
-            fontWeight = FontWeight.Bold,
-            fontSize = 10.sp * safeScale,
-            lineHeight = 13.sp * safeScale,
-            letterSpacing = 0.sp,
-            shadow = PerformanceShadow
-        )
-    }
-    val bottomStyle = remember(baseLabelStyle, safeScale) {
-        baseLabelStyle.copy(
-            fontFamily = FontFamily.Monospace,
-            fontWeight = FontWeight.Medium,
-            fontSize = 8.5.sp * safeScale,
-            lineHeight = 11.sp * safeScale,
-            letterSpacing = 0.sp,
-            shadow = PerformanceShadow
-        )
-    }
-    val textAlign = if (isRightCorner) TextAlign.End else TextAlign.Start
-    Column(
-        modifier = Modifier
-            .widthIn(min = 190.dp, max = 330.dp * safeScale.coerceAtMost(1.75f))
-            .padding(horizontal = 6.dp * safeScale, vertical = 4.dp * safeScale),
-        verticalArrangement = Arrangement.spacedBy(1.dp * safeScale)
-    ) {
-        if (mainText.isNotEmpty()) {
-            Text(
-                text = buildPerformanceAnnotatedText(mainText, speedPercent),
-                modifier = Modifier.fillMaxWidth(),
-                style = mainStyle,
-                color = Color.White.copy(alpha = 0.97f),
-                textAlign = textAlign,
-                softWrap = true
-            )
+    val context = LocalContext.current
+    val batteryReadings = remember(context) { mutableStateOf<Pair<Int?, Float?>>(null to null) }
+    DisposableEffect(context) {
+        fun readBattery(intent: Intent): Pair<Int?, Float?> {
+            val level = intent.getIntExtra(android.os.BatteryManager.EXTRA_LEVEL, -1)
+            val scale = intent.getIntExtra(android.os.BatteryManager.EXTRA_SCALE, -1)
+            val percentage = if (level >= 0 && scale > 0) {
+                ((level * 100f) / scale).roundToInt().coerceIn(0, 100)
+            } else null
+            val rawTemperature = intent.getIntExtra(android.os.BatteryManager.EXTRA_TEMPERATURE, Int.MIN_VALUE)
+            val temperature = rawTemperature.takeIf { it != Int.MIN_VALUE }?.div(10f)
+            return percentage to temperature
         }
-        if (bottomText.isNotEmpty()) {
-            if (mainText.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(4.dp * safeScale))
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(receiverContext: Context?, intent: Intent?) {
+                intent?.let { batteryReadings.value = readBattery(it) }
             }
-            Text(
-                text = buildPerformanceAnnotatedText(bottomText, speedPercent),
-                modifier = Modifier.fillMaxWidth(),
-                style = bottomStyle,
-                color = Color.White.copy(alpha = 0.97f),
-                textAlign = textAlign,
-                softWrap = true
+        }
+        val filter = IntentFilter(Intent.ACTION_BATTERY_CHANGED)
+        val stickyIntent = if (Build.VERSION.SDK_INT >= 33) {
+            context.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED)
+        } else {
+            @Suppress("DEPRECATION")
+            context.registerReceiver(receiver, filter)
+        }
+        stickyIntent?.let { batteryReadings.value = readBattery(it) }
+        onDispose { runCatching { context.unregisterReceiver(receiver) } }
+    }
+    val safeScale = fontScale.coerceIn(0.75f, 1.25f)
+    val speedColor = when {
+        speedPercent < 90f -> Color(0xFFFF626B)
+        speedPercent < 99f -> Color(0xFFFFC45C)
+        speedPercent <= 101f -> Color(0xFF7CFF9B)
+        speedPercent <= 110f -> Color(0xFFB5F078)
+        else -> Color(0xFF63D9FF)
+    }
+    val metricValues = remember(fps, speedPercent, text, fixedHeaderLine, metricsMask, batteryReadings.value) {
+        val lines = text.lines()
+        fun findValue(pattern: Regex): String? = lines.firstNotNullOfOrNull { line ->
+            pattern.find(line)?.groupValues?.getOrNull(1)?.trim()?.takeIf(String::isNotEmpty)
+        }
+        buildList {
+            if (PerformanceOverlayMetrics.isEnabled(metricsMask, PerformanceOverlayMetrics.FPS)) {
+                add("FPS" to (fps.toFloatOrNull()?.let { it.roundToInt().toString() } ?: "—"))
+            }
+            if (PerformanceOverlayMetrics.isEnabled(metricsMask, PerformanceOverlayMetrics.VPS)) {
+                add("VPS" to (findValue(Regex("""VPS:\s*([0-9]+(?:\.[0-9]+)?)""")) ?: "—"))
+            }
+            if (PerformanceOverlayMetrics.isEnabled(metricsMask, PerformanceOverlayMetrics.SPEED)) {
+                add("SPEED" to "${speedPercent.roundToInt()}%")
+            }
+            if (PerformanceOverlayMetrics.isEnabled(metricsMask, PerformanceOverlayMetrics.BATTERY)) {
+                batteryReadings.value.first?.let { add("BATTERY" to "${it}%") }
+            }
+            if (PerformanceOverlayMetrics.isEnabled(metricsMask, PerformanceOverlayMetrics.TEMPERATURE)) {
+                batteryReadings.value.second?.let { add("TEMP" to String.format(java.util.Locale.US, "%.1f°C", it)) }
+            }
+            val patterns = listOf(
+                PerformanceOverlayMetrics.TARGET to ("TARGET" to Regex("""Target:\s*([^|\n]+)""")),
+                PerformanceOverlayMetrics.RENDERER to ("GPU" to Regex("""(?:Renderer|GPU):\s*([^|\n]+)""")),
+                PerformanceOverlayMetrics.AUDIO to ("AUDIO" to Regex("""Audio:\s*([^|\n]+)""")),
+                PerformanceOverlayMetrics.VRAM to ("VRAM" to Regex("""VRAM:\s*([^|\n]+)""")),
+                PerformanceOverlayMetrics.FRAME_TIME to ("FRAME" to Regex("""Frame:\s*([^\n]+)""")),
+                PerformanceOverlayMetrics.QUEUE to ("QUEUE" to Regex("""(?:GS )?Queue:\s*([^|\n]+)""")),
+                PerformanceOverlayMetrics.RESOLUTION to ("RES" to Regex("""Res(?:olution)?:\s*([^|\n]+)""")),
+                PerformanceOverlayMetrics.HOST_CPU to ("CPU" to Regex("""CPU:\s*([^|\n]+)""")),
+                PerformanceOverlayMetrics.HOST_GPU to ("GPU" to Regex("""GPU:\s*([^|\n]+)""")),
+                PerformanceOverlayMetrics.DRIVER to ("DRIVER" to Regex("""Driver:\s*([^|\n]+)""")),
+                PerformanceOverlayMetrics.EE to ("EE" to Regex("""EE:\s*([^|\n]+)""")),
+                PerformanceOverlayMetrics.GS to ("GS" to Regex("""GS:\s*([^|\n]+)""")),
+                PerformanceOverlayMetrics.VU to ("VU" to Regex("""VU:\s*([^|\n]+)""")),
+                PerformanceOverlayMetrics.IOP to ("IOP" to Regex("""IOP:\s*([^|\n]+)""")),
+                PerformanceOverlayMetrics.SOFTWARE_THREADS to ("THREADS" to Regex("""SW-[^:]*:\s*([^|\n]+)"""))
             )
+            patterns.forEach { (metric, entry) ->
+                if (PerformanceOverlayMetrics.isEnabled(metricsMask, metric)) {
+                    findValue(entry.second)?.let { add(entry.first to it) }
+                }
+            }
+            if (PerformanceOverlayMetrics.isEnabled(metricsMask, PerformanceOverlayMetrics.VERSION)) {
+                fixedHeaderLine.takeIf(String::isNotBlank)?.let { add("NEXUS" to it) }
+            }
+        }.distinctBy { it.first }.take(6)
+    }
+    if (metricValues.isEmpty()) return
+    val capsuleShape = RoundedCornerShape(999.dp)
+    Row(
+        modifier = Modifier
+            .graphicsLayer {
+                shape = capsuleShape
+                clip = true
+                shadowElevation = 10.dp.toPx()
+                ambientShadowColor = Color(0xFF536DFF).copy(alpha = 0.22f)
+                spotShadowColor = Color(0xFF536DFF).copy(alpha = 0.18f)
+            }
+            .background(
+                Brush.linearGradient(
+                    listOf(
+                        Color(0xE61B2944),
+                        Color(0xD90A1224),
+                        Color(0xE61A1B35)
+                    )
+                )
+            )
+            .border(
+                width = 0.9.dp,
+                brush = Brush.linearGradient(
+                    listOf(
+                        Color(0xA6FFFFFF),
+                        Color(0x665C83FF),
+                        Color(0x5538D8D0)
+                    )
+                ),
+                shape = capsuleShape
+            )
+            .padding(horizontal = 11.dp * safeScale, vertical = 6.dp * safeScale),
+        horizontalArrangement = Arrangement.spacedBy(7.dp * safeScale),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            Modifier.size(6.dp * safeScale)
+                .clip(RoundedCornerShape(50))
+                .background(speedColor)
+        )
+        metricValues.forEachIndexed { index, metric ->
+            if (index > 0) {
+                Box(
+                    Modifier.width(1.dp)
+                        .height(12.dp * safeScale)
+                        .background(Color.White.copy(alpha = 0.22f))
+                )
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
+                Text(
+                    metric.first,
+                    color = Color.White.copy(alpha = 0.62f),
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 8.sp * safeScale,
+                        letterSpacing = 0.25.sp
+                    ),
+                    maxLines = 1
+                )
+                Text(
+                    metric.second,
+                    color = if (metric.first == "SPEED") speedColor else Color.White,
+                    style = MaterialTheme.typography.labelMedium.copy(
+                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 10.sp * safeScale,
+                        fontFamily = FontFamily.Monospace
+                    ),
+                    maxLines = 1
+                )
+            }
         }
     }
 }

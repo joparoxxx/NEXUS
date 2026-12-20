@@ -1,5 +1,7 @@
 package com.sbro.emucorex.ui.settings
 
+import com.sbro.emucorex.ui.theme.NexusGlassPanel
+
 import com.sbro.emucorex.ui.emulation.SecondaryDisplaySettingsRows
 import com.sbro.emucorex.ui.emulation.rememberSecondaryDisplay
 import androidx.compose.material.icons.rounded.OndemandVideo
@@ -201,8 +203,6 @@ import com.sbro.emucorex.data.AppPreferences
 import com.sbro.emucorex.data.UiSoundKind
 import com.sbro.emucorex.data.UiSoundPresets
 import com.sbro.emucorex.data.UiSoundSettings
-import com.sbro.emucorex.data.AppPreferences.Companion.FPS_OVERLAY_MODE_DETAILED
-import com.sbro.emucorex.data.AppPreferences.Companion.FPS_OVERLAY_MODE_SIMPLE
 import com.sbro.emucorex.data.CheatRepository
 import com.sbro.emucorex.data.CoverArtRepository
 import com.sbro.emucorex.data.CustomThemeConfig
@@ -269,6 +269,7 @@ import com.sbro.emucorex.ui.common.tvGamepadFocusableCard
 import com.sbro.emucorex.ui.customization.HomeBackgroundMedia
 import com.sbro.emucorex.ui.home.calculateHomeGridColumnCount
 import com.sbro.emucorex.ui.theme.ScreenHorizontalPadding
+import com.sbro.emucorex.ui.theme.NexusSpacing
 import com.sbro.emucorex.ui.theme.ThemeMode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -1171,7 +1172,7 @@ private fun SettingsCompactTopBar(
     onSearchEnabledChange: (Boolean) -> Unit,
     onSearchQueryChange: (String) -> Unit
 ) {
-    HeaderSurface(
+    NexusGlassPanel(
         modifier = Modifier
             .fillMaxWidth()
             .padding(
@@ -1180,14 +1181,7 @@ private fun SettingsCompactTopBar(
                 top = topInset,
                 bottom = 4.dp
             ),
-        shape = neonShape(24.dp),
-        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.78f),
-        tonalElevation = 1.dp,
-        shadowElevation = 0.dp,
-        border = BorderStroke(
-            1.dp,
-            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.62f)
-        )
+        emphasized = true
     ) {
         Row(
             modifier = Modifier
@@ -2890,17 +2884,109 @@ private fun SettingsContent(
                             helpText = stringResource(R.string.settings_help_show_fps),
                             onResetToDefault = { viewModel.setShowFps(defaults.showFps) }
                         )
-                        ChoiceSection(
-                            title = stringResource(R.string.settings_fps_overlay_mode),
-                            options = listOf(
-                                FPS_OVERLAY_MODE_SIMPLE to stringResource(R.string.settings_fps_overlay_mode_simple),
-                                FPS_OVERLAY_MODE_DETAILED to stringResource(R.string.settings_fps_overlay_mode_detailed)
-                            ),
-                            selectedValue = uiState.fpsOverlayMode,
-                            onSelect = viewModel::setFpsOverlayMode,
-                            helpText = stringResource(R.string.settings_help_fps_overlay_mode),
-                            onResetToDefault = { viewModel.setFpsOverlayMode(defaults.fpsOverlayMode) }
-                        )
+                        // Live preview mirrors the compact in-game performance capsule.
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(18.dp),
+                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.22f))
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                                verticalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                Text(
+                                    text = "LIVE PREVIEW",
+                                    style = MaterialTheme.typography.labelSmall.copy(
+                                        fontWeight = FontWeight.Bold,
+                                        letterSpacing = 1.sp
+                                    ),
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(76.dp)
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .background(Color(0xFF171B29)),
+                                    contentAlignment = when (uiState.fpsOverlayCorner) {
+                                        AppPreferences.FPS_OVERLAY_CORNER_TOP_LEFT -> Alignment.TopStart
+                                        AppPreferences.FPS_OVERLAY_CORNER_TOP_RIGHT -> Alignment.TopEnd
+                                        AppPreferences.FPS_OVERLAY_CORNER_BOTTOM_LEFT -> Alignment.BottomStart
+                                        else -> Alignment.BottomEnd
+                                    }
+                                ) {
+                                    val previewScale = (uiState.fpsOverlayScale / 100f).coerceIn(0.75f, 2f)
+                                    Row(
+                                        modifier = Modifier
+                                            .padding(7.dp)
+                                            .clip(RoundedCornerShape(999.dp))
+                                            .background(Color(0xB90A1020))
+                                            .border(
+                                                0.75.dp,
+                                                Color(0x668D9BFF),
+                                                RoundedCornerShape(999.dp)
+                                            )
+                                            .padding(
+                                                horizontal = 10.dp * previewScale,
+                                                vertical = 6.dp * previewScale
+                                            ),
+                                        horizontalArrangement = Arrangement.spacedBy(7.dp * previewScale),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Box(
+                                            Modifier
+                                                .size(6.dp * previewScale)
+                                                .clip(RoundedCornerShape(50))
+                                                .background(Color(0xFF7CFF9B))
+                                        )
+                                        Text(
+                                            "FPS",
+                                            color = Color.White.copy(alpha = 0.68f),
+                                            style = MaterialTheme.typography.labelSmall.copy(
+                                                fontWeight = FontWeight.Bold,
+                                                fontSize = 9.sp * previewScale
+                                            )
+                                        )
+                                        Text(
+                                            "60",
+                                            color = Color.White,
+                                            style = MaterialTheme.typography.labelMedium.copy(
+                                                fontWeight = FontWeight.ExtraBold,
+                                                fontSize = 11.sp * previewScale
+                                            )
+                                        )
+                                        Box(
+                                            Modifier
+                                                .width(1.dp)
+                                                .height(12.dp * previewScale)
+                                                .background(Color.White.copy(alpha = 0.22f))
+                                        )
+                                        Text(
+                                            "SPEED",
+                                            color = Color.White.copy(alpha = 0.68f),
+                                            style = MaterialTheme.typography.labelSmall.copy(
+                                                fontWeight = FontWeight.Bold,
+                                                fontSize = 9.sp * previewScale
+                                            )
+                                        )
+                                        Text(
+                                            "100%",
+                                            color = Color(0xFF7CFF9B),
+                                            style = MaterialTheme.typography.labelMedium.copy(
+                                                fontWeight = FontWeight.ExtraBold,
+                                                fontSize = 11.sp * previewScale
+                                            )
+                                        )
+                                    }
+                                }
+                                Text(
+                                    text = "Preview uses sample values. Position and scale follow your settings.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
                         ChoiceSection(
                             title = stringResource(R.string.settings_fps_overlay_position),
                             options = fpsOverlayCornerOptions(),
@@ -2921,18 +3007,16 @@ private fun SettingsContent(
                             helpText = stringResource(R.string.settings_help_fps_overlay_scale),
                             onResetToDefault = { viewModel.setFpsOverlayScale(defaults.fpsOverlayScale) }
                         )
-                        if (uiState.fpsOverlayMode == FPS_OVERLAY_MODE_DETAILED) {
-                            BitmaskChoiceSection(
-                                title = stringResource(R.string.settings_fps_overlay_metrics),
-                                options = fpsOverlayMetricOptions(),
-                                selectedMask = uiState.fpsOverlayMetrics,
-                                onToggle = { metric ->
-                                    viewModel.setFpsOverlayMetrics(uiState.fpsOverlayMetrics xor metric)
-                                },
-                                helpText = stringResource(R.string.settings_help_fps_overlay_metrics),
-                                onResetToDefault = { viewModel.setFpsOverlayMetrics(defaults.fpsOverlayMetrics) }
-                            )
-                        }
+                        BitmaskChoiceSection(
+                            title = "Capsule contents",
+                            options = fpsOverlayMetricOptions(),
+                            selectedMask = uiState.fpsOverlayMetrics,
+                            onToggle = { metric ->
+                                viewModel.setFpsOverlayMetrics(uiState.fpsOverlayMetrics xor metric)
+                            },
+                            helpText = "Choose which performance values appear in the gameplay capsule. Turn each item on or off; the capsule keeps the first six enabled values to stay compact.",
+                            onResetToDefault = { viewModel.setFpsOverlayMetrics(defaults.fpsOverlayMetrics) }
+                        )
                     }
                     SettingsSection(title = stringResource(R.string.settings_jit_section)) {
                         ToggleItem(
@@ -5503,7 +5587,7 @@ private fun AboutNote(
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = ScreenHorizontalPadding, vertical = 4.dp),
+            .padding(horizontal = ScreenHorizontalPadding, vertical = NexusSpacing.xs),
         shape = neonShape(18.dp),
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.24f),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.62f))
@@ -5724,21 +5808,14 @@ internal fun SettingsSection(
                 Box(modifier = Modifier.fillMaxWidth())
             }
         }
-        Surface(
+        NexusGlassPanel(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = ScreenHorizontalPadding),
-            shape = neonShape(24.dp),
-            color = MaterialTheme.colorScheme.surface,
-            tonalElevation = 2.dp,
-            border = if (neon) {
-                BorderStroke(1.dp, LocalThemeExtras.current.accent1.copy(alpha = 0.14f))
-            } else {
-                null
-            }
+            emphasized = false
         ) {
             Column(
-                modifier = Modifier.padding(vertical = 16.dp),
+                modifier = Modifier.padding(vertical = 2.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 content = content
             )
@@ -7751,6 +7828,10 @@ private fun nativeScalingOptions(): List<Pair<Int, String>> = listOf(
 
 @Composable
 internal fun fpsOverlayMetricOptions(): List<Pair<Int, String>> = listOf(
+    // Device status metrics are placed first so they are immediately visible in the
+    // horizontally scrolling capsule-content chip row.
+    PerformanceOverlayMetrics.BATTERY to "Battery percentage",
+    PerformanceOverlayMetrics.TEMPERATURE to "Battery temperature",
     PerformanceOverlayMetrics.VERSION to stringResource(R.string.settings_fps_metric_version),
     PerformanceOverlayMetrics.FPS to stringResource(R.string.settings_fps_metric_fps),
     PerformanceOverlayMetrics.VPS to stringResource(R.string.settings_fps_metric_vps),
@@ -7769,7 +7850,7 @@ internal fun fpsOverlayMetricOptions(): List<Pair<Int, String>> = listOf(
     PerformanceOverlayMetrics.GS to stringResource(R.string.settings_fps_metric_gs),
     PerformanceOverlayMetrics.VU to stringResource(R.string.settings_fps_metric_vu),
     PerformanceOverlayMetrics.IOP to stringResource(R.string.settings_fps_metric_iop),
-    PerformanceOverlayMetrics.SOFTWARE_THREADS to stringResource(R.string.settings_fps_metric_software_threads)
+    PerformanceOverlayMetrics.SOFTWARE_THREADS to stringResource(R.string.settings_fps_metric_software_threads),
 )
 
 @Composable

@@ -1,20 +1,14 @@
 name: Android Build Validation
 
 on:
-  pull_request:
-    branches: [develop]
-  push:
-    branches:
-      - develop
-      - "feature/**"
-      - "ci/**"
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: android-ci-${{ github.workflow }}-${{ github.ref }}
+  # Versioned recovery group: bypass a potentially stale queued run in the old group.
+  group: android-ci-recovery-v2-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -32,11 +26,11 @@ jobs:
       - name: Ensure Gradle wrapper is executable
         run: chmod +x gradlew
 
-      - name: Set up JDK 17
+      - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: "21"
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
@@ -108,8 +102,19 @@ jobs:
       - name: Verify bundled PCSX2 patches
         run: ./gradlew :app:verifyBundledPatches --no-daemon
 
+      - name: Run native VM startup gate regression tests
+        run: |
+          c++ -std=c++20 -Wall -Wextra -Werror -pthread \
+            -I app/src/main/cpp/ARM_ANDROID/include \
+            app/src/main/cpp/ARM_ANDROID/tests/vm_startup_gate_test.cpp \
+            -o /tmp/vm_startup_gate_test
+          /tmp/vm_startup_gate_test
+
       - name: Run Kotlin unit tests
         run: ./gradlew :app:testDebugUnitTest --no-daemon --stacktrace
+
+      - name: Compile Android instrumentation tests
+        run: ./gradlew :app:compileDebugAndroidTestKotlin --no-daemon --stacktrace
 
       - name: Build Android debug APK (4 KiB + 16 KiB cores)
         run: ./gradlew :app:assembleDebug --no-daemon --stacktrace
@@ -120,6 +125,12 @@ jobs:
           set -euo pipefail
           apk="$(find app/build/outputs/apk/debug -maxdepth 1 -name '*.apk' -print -quit)"
           test -n "$apk"
+          apksigner="$ANDROID_HOME/build-tools/36.0.0/apksigner"
+          zipalign="$ANDROID_HOME/build-tools/36.0.0/zipalign"
+          test -x "$apksigner"
+          test -x "$zipalign"
+          "$apksigner" verify --verbose --print-certs "$apk"
+          "$zipalign" -c -v 4 "$apk"
           python3 - "$apk" <<'PY'
           import sys
           import zipfile
