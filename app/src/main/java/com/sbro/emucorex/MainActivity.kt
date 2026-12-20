@@ -91,17 +91,18 @@ open class MainActivity : ComponentActivity() {
             lastAppliedOrientation = target
             return
         }
-        val target = override ?: when (currentOrientationLock) {
-            AppPreferences.ORIENTATION_LOCK_PORTRAIT -> ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
-            AppPreferences.ORIENTATION_LOCK_LANDSCAPE -> ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
-            else -> ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
-        }
+        // NEXUS is a landscape-first console interface. Keep the app locked to landscape
+        // regardless of the legacy orientation preference; screen-specific overrides remain
+        // available for controlled hand-offs and must also respect the landscape product policy.
+        val target = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
         requestedOrientation = target
         lastAppliedOrientation = target
     }
 
     private fun applyOrientationLock(lock: Int) {
-        currentOrientationLock = lock
+        // Retain the stored preference for backward compatibility, but NEXUS now enforces
+        // landscape orientation globally.
+        currentOrientationLock = AppPreferences.ORIENTATION_LOCK_LANDSCAPE
         resolveAndApplyOrientation()
     }
 
