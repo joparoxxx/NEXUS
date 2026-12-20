@@ -6759,7 +6759,8 @@ private fun GameMenuLayoutHost(
                     modifier = Modifier
                         .fillMaxHeight()
                         .widthIn(min = 300.dp, max = 352.dp),
-                    emphasized = true
+                    emphasized = true,
+                    contentPadding = 0.dp
                 ) {
                     Column(modifier = Modifier.fillMaxSize()) {
                         GameMenuHorizontalNavigation(
