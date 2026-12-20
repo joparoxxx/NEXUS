@@ -7060,17 +7060,17 @@ private fun GameMenuNavigationTile(
             .focusable(interactionSource = interactionSource),
         shape = shape,
         color = when {
-            destructive -> MaterialTheme.colorScheme.error.copy(alpha = 0.12f)
-            selected -> MaterialTheme.colorScheme.primaryContainer
-            else -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.26f)
+            destructive -> MaterialTheme.colorScheme.error.copy(alpha = 0.14f)
+            selected -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.78f)
+            else -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.20f)
         },
         border = BorderStroke(
             if (isFocused) 2.dp else 1.dp,
             when {
                 isFocused -> MaterialTheme.colorScheme.primary
-                destructive -> MaterialTheme.colorScheme.error.copy(alpha = 0.24f)
-                selected -> MaterialTheme.colorScheme.primary.copy(alpha = 0.30f)
-                else -> MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
+                destructive -> MaterialTheme.colorScheme.error.copy(alpha = 0.34f)
+                selected -> MaterialTheme.colorScheme.primary.copy(alpha = 0.48f)
+                else -> MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.38f)
             }
         )
     ) {
@@ -7986,6 +7986,26 @@ private fun SettingsToggle(
     Surface(
         modifier = Modifier
             .fillMaxWidth()
+            .clip(shape)
+            .background(
+                Brush.linearGradient(
+                    listOf(
+                        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.30f),
+                        MaterialTheme.colorScheme.surface.copy(alpha = 0.52f),
+                        MaterialTheme.colorScheme.primary.copy(alpha = 0.035f)
+                    )
+                )
+            )
+            .border(
+                1.dp,
+                Brush.linearGradient(
+                    listOf(
+                        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f),
+                        MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)
+                    )
+                ),
+                shape
+            )
             .combinedClickable(
                 interactionSource = interactionSource,
                 indication = null,
@@ -8004,8 +8024,8 @@ private fun SettingsToggle(
                 addFocusTarget = false
             ),
         shape = shape,
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f))
+        color = Color.Transparent,
+        border = null
     ) {
         Row(
             modifier = Modifier
