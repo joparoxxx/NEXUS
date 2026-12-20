@@ -70,6 +70,7 @@ import com.sbro.emucorex.data.SaveStateImportSource
 import com.sbro.emucorex.data.SaveStateRepository
 import com.sbro.emucorex.ui.common.GameCoverArt
 import com.sbro.emucorex.ui.common.ScreenTopBar
+import com.sbro.emucorex.ui.theme.NexusGlassPanel
 import com.sbro.emucorex.ui.common.appScreenTopPadding
 import com.sbro.emucorex.ui.common.navigationBarsHorizontalPaddingValues
 import com.sbro.emucorex.ui.common.shimmer
@@ -770,16 +771,9 @@ private fun SaveEntryCard(
     onLoadClick: () -> Unit,
     onDeleteClick: () -> Unit
 ) {
-    Surface(
+    NexusGlassPanel(
         modifier = Modifier.fillMaxWidth(),
-        shape = neonShape(20.dp),
-        tonalElevation = 1.dp,
-        shadowElevation = 3.dp,
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(
-            width = 1.dp,
-            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)
-        )
+        emphasized = false
     ) {
         Column(
             modifier = Modifier
