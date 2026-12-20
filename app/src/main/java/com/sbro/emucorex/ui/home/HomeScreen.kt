@@ -1,5 +1,7 @@
 package com.sbro.emucorex.ui.home
 
+import com.sbro.emucorex.ui.theme.NexusGlassPanel
+
 import com.sbro.emucorex.ui.theme.style.HeaderSurface
 import com.sbro.emucorex.ui.theme.LocalThemeExtras
 import android.annotation.SuppressLint
@@ -1081,7 +1083,7 @@ private fun HomeHeader(
         else -> stringResource(R.string.home_view_list)
     }
 
-    HeaderSurface(
+    NexusGlassPanel(
         modifier = Modifier
             .fillMaxWidth()
             .padding(
@@ -1090,13 +1092,7 @@ private fun HomeHeader(
                 top = if (isLandscape) sectionTopSpacing else 2.dp,
                 bottom = sectionTopSpacing
             ),
-        shape = neonShape(24.dp),
-        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.78f),
-        border = BorderStroke(
-            width = 1.dp,
-            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.62f)
-        ),
-        tonalElevation = 1.dp
+        emphasized = true
     ) {
         Row(
             modifier = Modifier
