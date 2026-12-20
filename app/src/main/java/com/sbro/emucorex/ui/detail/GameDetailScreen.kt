@@ -249,27 +249,25 @@ fun GameDetailScreen(
                 modifier = Modifier.padding(vertical = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
-                    color = MaterialTheme.colorScheme.onBackground,
+                NexusGlassPanel(
                     modifier = Modifier
                         .then(if (isLandscape) Modifier.align(Alignment.CenterHorizontally) else Modifier)
                         .widthIn(max = contentMaxWidth)
-                        .padding(horizontal = horizontalInset)
-                )
-
-                Box(
-                    modifier = Modifier
-                        .then(if (isLandscape) Modifier.align(Alignment.CenterHorizontally) else Modifier)
-                        .widthIn(max = contentMaxWidth)
-                        .padding(horizontal = horizontalInset)
+                        .padding(horizontal = horizontalInset),
+                    emphasized = false
                 ) {
-                    MetaRow(
-                        year = catalog.year,
-                        rating = catalog.rating,
-                        serial = catalog.primarySerial
-                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text(
+                            text = title,
+                            style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        MetaRow(
+                            year = catalog.year,
+                            rating = catalog.rating,
+                            serial = catalog.primarySerial
+                        )
+                    }
                 }
 
                 catalog.pcsx2Compatibility?.let { compatibility ->
@@ -437,14 +435,12 @@ private fun CommentsSection(
     var visibleCount by remember(comments) { mutableIntStateOf(minOf(3, comments.size)) }
     val visibleComments = comments.take(visibleCount)
 
-    Surface(
+    NexusGlassPanel(
         modifier = Modifier.fillMaxWidth(),
-        shape = neonShape(20.dp),
-        color = MaterialTheme.colorScheme.surface,
-        tonalElevation = 1.dp
+        emphasized = false
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Text(
@@ -953,14 +949,12 @@ private fun GenreChip(text: String) {
 private fun CompatibilitySection(
     compatibility: Pcsx2CompatibilityEntry
 ) {
-    Surface(
+    NexusGlassPanel(
         modifier = Modifier.fillMaxWidth(),
-        shape = neonShape(16.dp),
-        color = MaterialTheme.colorScheme.surface,
-        tonalElevation = 1.dp
+        emphasized = false
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(
@@ -1054,7 +1048,7 @@ private fun ExpandableInfoSection(
     val interactionSource = remember { MutableInteractionSource() }
     val shape = neonShape(16.dp)
 
-    Surface(
+    NexusGlassPanel(
         modifier = Modifier
             .fillMaxWidth()
             .then(
@@ -1080,12 +1074,10 @@ private fun ExpandableInfoSection(
                     stiffness = Spring.StiffnessLow
                 )
             ),
-        shape = shape,
-        color = MaterialTheme.colorScheme.surface,
-        tonalElevation = 1.dp
+        emphasized = false
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Text(
