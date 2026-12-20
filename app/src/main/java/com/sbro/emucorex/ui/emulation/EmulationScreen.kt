@@ -8414,10 +8414,25 @@ private fun SystemPerformanceHud(
         )
     }
     val textAlign = if (isRightCorner) TextAlign.End else TextAlign.Start
+    val panelShape = RoundedCornerShape(12.dp)
     Column(
         modifier = Modifier
-            .widthIn(min = 190.dp, max = 330.dp * safeScale.coerceAtMost(1.75f))
-            .padding(horizontal = 6.dp * safeScale, vertical = 4.dp * safeScale),
+            .widthIn(min = 132.dp, max = 252.dp * safeScale.coerceAtMost(1.5f))
+            .clip(panelShape)
+            .background(
+                Brush.verticalGradient(
+                    colors = listOf(
+                        Color(0xD9141A2A),
+                        Color(0xB80A0E18)
+                    )
+                )
+            )
+            .border(
+                width = 0.75.dp,
+                color = Color(0x667F8CFF),
+                shape = panelShape
+            )
+            .padding(horizontal = 8.dp * safeScale, vertical = 6.dp * safeScale),
         verticalArrangement = Arrangement.spacedBy(1.dp * safeScale)
     ) {
         if (mainText.isNotEmpty()) {
