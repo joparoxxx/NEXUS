@@ -92,6 +92,16 @@ See [FOUNDATION_AUDIT.md](FOUNDATION_AUDIT.md), [PRIVACY_DATA_FLOW.md](PRIVACY_D
 - [ ] Publish reproducible build instructions and a public changelog.
 - [ ] Test release signing and install/update behavior on supported Android versions.
 
+### Phase 6 — NEXUS Intelligence (deferred; final roadmap phase)
+AI integration is intentionally postponed. Do not continue AI implementation, Firebase AI Logic setup, App Check token work, or AI UI/service development until Phases 0–5 are complete and the core emulator release is stable. Existing Firebase groundwork may remain dormant; it must not change or block emulator functionality.
+- [ ] Reassess the AI architecture and provider choice after core release readiness.
+- [ ] Complete and validate the optional cloud AI foundation and secure provider configuration.
+- [ ] Build the NEXUS AI assistant with clear offline/unavailable states.
+- [ ] Add optional game-context intelligence without uploading BIOS, game images, memory cards, or save states.
+- [ ] Add performance analysis using user-approved, non-sensitive diagnostics.
+- [ ] Add controlled actions that always require explicit user confirmation.
+- [ ] Complete privacy, security, cost, quality, and regression testing; verify the emulator remains fully usable offline and unaffected when AI is disabled.
+
 ## Branch policy
 
 - `main`: stable upstream-derived baseline and reviewed releases.
