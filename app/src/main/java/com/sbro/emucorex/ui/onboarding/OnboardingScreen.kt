@@ -853,10 +853,9 @@ fun OnboardingScreen(
             enter = fadeIn(tween(180)) + scaleIn(initialScale = 0.96f, animationSpec = tween(220)),
             exit = fadeOut(tween(120)) + scaleOut(targetScale = 1.02f, animationSpec = tween(120))
         ) {
-            Surface(
-                shape = neonShape(28.dp),
-                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
-                tonalElevation = 12.dp
+            NexusGlassPanel(
+                modifier = Modifier.widthIn(min = 280.dp, max = 440.dp),
+                emphasized = true
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = 22.dp, vertical = 18.dp),
