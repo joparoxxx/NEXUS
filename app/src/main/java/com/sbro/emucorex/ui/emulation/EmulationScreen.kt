@@ -2733,10 +2733,15 @@ private fun BoxScope.EmulationPerformanceOverlay(
     // Metrics change four times per second; keep their state reads below the
     // screen's restart scope so they only recompose the monitoring overlay.
     val performance by viewModel.performanceState.collectAsState()
+    val hasSelectedDeviceMetric =
+        PerformanceOverlayMetrics.isEnabled(uiState.fpsOverlayMetrics, PerformanceOverlayMetrics.BATTERY) ||
+            PerformanceOverlayMetrics.isEnabled(uiState.fpsOverlayMetrics, PerformanceOverlayMetrics.TEMPERATURE)
     val showPerformanceHud = uiState.showFps &&
         !uiState.showMenu &&
         !showControlsEditor &&
-        (uiState.fpsOverlayMode == FPS_OVERLAY_MODE_SIMPLE || performance.overlayText.isNotBlank())
+        (uiState.fpsOverlayMode == FPS_OVERLAY_MODE_SIMPLE ||
+            performance.overlayText.isNotBlank() ||
+            hasSelectedDeviceMetric)
     AnimatedVisibility(
         visible = showPerformanceHud,
         enter = fadeIn(tween(160)),
