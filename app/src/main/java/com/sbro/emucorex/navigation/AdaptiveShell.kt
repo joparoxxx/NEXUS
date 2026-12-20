@@ -1034,7 +1034,6 @@ private fun ShellAction(
     val isFocused by interactionSource.collectIsFocusedAsState()
     val border = when {
         isFocused -> BorderStroke(2.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.95f))
-        selected -> BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.52f))
         else -> BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f))
     }
     Surface(
